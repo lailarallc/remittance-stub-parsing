@@ -22,4 +22,3 @@ tests/test_demo_golden.py:55	"Decimal(""207338.44"")"	207338.44	demo recoverable
 tests/test_demo_golden.py:56	"Decimal(""26173.80"")"	26173.80	demo recoverable within 90-day dispute window	report.py with DISPUTE_WINDOW_DAYS=90 (reconciliation.py:18)	fixed-input	no
 tests/test_demo_golden.py:57	"Decimal(""181164.64"")"	181164.64	demo recoverable past dispute window	report.py	fixed-input	no
 tests/test_demo_golden.py:63	13	13	demo stubs verified against reference invoices	data/cinderhaven_reference.json (18 invoices)	fixed-input	no
-tests/test_report.py:194	3.6M	3600000	asserts rendered annual trade spend	reconciliation.py:16 ANNUAL_TRADE_SPEND	restatement	yes

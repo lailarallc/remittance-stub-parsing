@@ -1,0 +1,9 @@
+# Figures this repo prints as text whose value is a canon key (plan U22). scripts/render_canon_figures.py checks
+# them in CI and restates them with --write. Columns: see that script.
+file	key	scale	spec	text
+README.md	universe.skus_total.all_time	1	.0f	baseline:** {} SKUs
+docs/canonical_propagation.md	trade.all_in_annual.trailing_52w	1	,.2f	all-in ${}/yr
+docs/canonical_propagation.md	trade.structural_annual.trailing_52w	1	,.2f	structural ${} (
+docs/canonical_propagation.md	trade.op_waste_annual.trailing_365d	1	,.2f	op waste ${}/yr
+docs/canonical_propagation.md	trade.all_in_total.trailing_36m	1	,.2f	all-in total ${} 
+docs/canonical_propagation.md	revenue.retail_scan.trailing_12m	1	,.2f	denominator ${}.

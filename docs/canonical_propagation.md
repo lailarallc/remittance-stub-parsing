@@ -21,7 +21,7 @@ approved phrasings.
 
 Measured values behind the phrasings (2026-07-30 re-rate, `trade.*` in canonical_values.yml):
 all-in $3,556,609.29/yr (11.00%) · structural $3,177,050.51 (9.83%) · op waste $379,558.78/yr (1.17%) ·
-36-mo all-in total $10,669,827.88 · scan t52w denominator $32,323,139.62.
+36-mo all-in total $10,669,827.87 · scan t52w denominator $32,323,139.62.
 
 ---
 

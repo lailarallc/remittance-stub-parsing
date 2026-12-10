@@ -1171,6 +1171,16 @@ a:hover {
         padding: 32px 16px;
     }
 
+    .header-inner {
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+
+    .site-nav {
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
     .hero-title {
         font-size: 32px;
     }

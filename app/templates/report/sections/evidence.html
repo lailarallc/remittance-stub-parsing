@@ -22,6 +22,7 @@
     </div>
 
     {# Validation results table #}
+    <div class="report-table-wrap">
     <table class="report-table">
         <thead>
             <tr>
@@ -64,6 +65,7 @@
             {% endfor %}
         </tbody>
     </table>
+    </div>
 
     <p class="report-body">
         Of {{ stub_count }} {{ "stub" if stub_count == 1 else "stubs" }} processed, {{ verified_count }} balanced to the penny

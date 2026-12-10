@@ -4,8 +4,8 @@
 
     <p class="report-body">
         Reconciliation matches each deduction's invoice number against
-        Cinderhaven's accounts-receivable ledger. Unmatched deductions — those
-        with no corresponding invoice or a partial amount mismatch — represent
+        Cinderhaven's accounts-receivable ledger. Unmatched deductions (those
+        with no corresponding invoice or a partial amount mismatch) represent
         recoverable dollars, but only if disputed before the {{ dispute_window_days }}-day
         window closes.
     </p>
@@ -84,9 +84,9 @@
     <h3 class="report-subsection-title">Labor Estimate</h3>
 
     <p class="report-body">
-        Manual keying of a single remittance stub — opening the PDF, reading
+        Manual keying of a single remittance stub (opening the PDF, reading
         each line item, typing invoice numbers and amounts into a spreadsheet,
-        checking arithmetic — takes an experienced analyst 8 to 15 minutes per
+        checking arithmetic) takes an experienced analyst 8 to 15 minutes per
         stub. At {{ stub_count }} {{ "stub" if stub_count == 1 else "stubs" }}, that is {{ stub_count * 10 }} to
         {{ stub_count * 15 }} minutes of manual work. The automated pipeline
         processes the same set in under {{ stub_count }} {{ "second" if stub_count == 1 else "seconds" }}.
@@ -94,7 +94,7 @@
 
     <div class="report-stat-row">
         <div class="report-stat-card">
-            <span class="report-stat-number">{{ stub_count * 10 }}–{{ stub_count * 15 }} min</span>
+            <span class="report-stat-number">{{ stub_count * 10 }}-{{ stub_count * 15 }} min</span>
             <span class="report-stat-label">Manual keying estimate</span>
         </div>
         <div class="report-stat-card">

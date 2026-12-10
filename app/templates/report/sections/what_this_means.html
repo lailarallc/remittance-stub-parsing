@@ -5,7 +5,7 @@
     <p class="report-body">
         A specialty food company running four retail channels and two distributors
         generates roughly 50 to 80 remittance stubs a month. At 10 minutes per
-        stub, that is 8 to 13 hours of manual keying — work that typically falls
+        stub, that is 8 to 13 hours of manual keying, work that typically falls
         to a controller or AP lead who has other responsibilities, which is why
         the spreadsheet runs three weeks behind.
     </p>
@@ -30,7 +30,7 @@
         {{ recoverable_total | format_currency }} in unreconciled deductions
         across {{ stub_count }} {{ "stub" if stub_count == 1 else "stubs" }}. Of
         that, {{ past_window | format_currency }} had already passed the
-        {{ dispute_window_days }}-day dispute window — forfeit. Another
+        {{ dispute_window_days }}-day dispute window: forfeit. Another
         {{ within_window | format_currency }} remained inside the window but
         narrowing. The deductions were there. The data to dispute them was
         there. What was missing was the time between the PDF arriving and

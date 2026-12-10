@@ -38,7 +38,7 @@
 
     {% if reason_codes is defined and reason_codes %}
     <details class="review-reference" {% if issue_type is defined and issue_type in ['unmapped', 'both'] %}open{% endif %}>
-        <summary>Valid Reason Codes — {{ retailer_name }}</summary>
+        <summary>Valid Reason Codes: {{ retailer_name }}</summary>
         <table class="review-deductions-table">
             <thead>
                 <tr>

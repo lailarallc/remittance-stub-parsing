@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{% if show_selector %}Case Study Report{% else %}Case Study — Cinderhaven Provisions{% endif %}{% endblock %}
+{% block title %}{% if show_selector %}Case Study Report{% else %}Case Study: Cinderhaven Provisions{% endif %}{% endblock %}
 
 {% block content %}
 {% if show_selector %}
@@ -32,7 +32,7 @@
 <article class="report">
     <header class="report-header">
         <h1 class="report-title">Remittance Stub Parsing</h1>
-        <p class="report-subtitle">Automated extraction, validation, and reconciliation of retailer remittance advice — Cinderhaven Provisions case study</p>
+        <p class="report-subtitle">Automated extraction, validation, and reconciliation of retailer remittance advice: Cinderhaven Provisions case study</p>
         <div class="report-actions">
             <a href="/report/pdf{% if show_all %}?show_all=true{% elif selected_stubs %}?stubs={{ selected_stubs | join(',') }}{% endif %}" class="btn btn-secondary" download>Download PDF</a>
             {% if not show_all %}

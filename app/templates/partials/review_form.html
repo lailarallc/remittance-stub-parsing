@@ -1,7 +1,7 @@
 <div class="review-form" id="review-form-{{ filename }}">
     <div class="review-form-header">
         <h3 class="review-form-title">
-            {{ stub.retailer.display_name }} &mdash; Check #{{ stub.check_number }}
+            {{ stub.retailer.display_name }}: Check #{{ stub.check_number }}
         </h3>
         <span class="status-badge status-{{ validation.status.value }}">
             {{ validation.status.value | upper }}
@@ -38,7 +38,7 @@
 
     {% if reason_codes is defined and reason_codes %}
     <details class="review-reference" {% if issue_type is defined and issue_type in ['unmapped', 'both'] %}open{% endif %}>
-        <summary>Valid Reason Codes — {{ retailer_name }}</summary>
+        <summary>Valid Reason Codes: {{ retailer_name }}</summary>
         <table class="review-deductions-table">
             <thead>
                 <tr>

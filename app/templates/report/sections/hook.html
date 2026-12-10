@@ -31,7 +31,7 @@
 
     <p class="report-body">
         {% if format_count == 4 %}
-        The {{ format_count }} remittance formats — {{ format_labels | join(", ") }} — produced
+        The {{ format_count }} remittance formats ({{ format_labels | join(", ") }}) produced
         {{ total_deduction_count }} deduction entries totaling
         {{ total_deduction_amount | format_currency }}. Each format uses its own
         reason-code taxonomy, column layout, and arithmetic conventions. The pipeline
@@ -51,6 +51,6 @@
     <p class="report-footnote">
         Source: synthetic Cinderhaven Provisions remittance stubs in four invented
         layouts, each standing in for a different trading partner's format. All figures derived
-        from automated extraction — no manual keying.
+        from automated extraction, no manual keying.
     </p>
 </section>

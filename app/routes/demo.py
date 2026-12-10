@@ -8,6 +8,8 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.templating import Jinja2Templates
 
+from app.asset_version import CSS_VERSION
+
 from src.extraction.pipeline import extract
 from src.validation.reason_codes import validate_stub
 
@@ -16,6 +18,7 @@ router = APIRouter()
 STUBS_DIR = Path(__file__).parent.parent.parent / "stubs"
 TEMPLATES_DIR = Path(__file__).parent.parent / "templates"
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+templates.env.globals["css_version"] = CSS_VERSION
 
 
 @functools.cache

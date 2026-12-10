@@ -9,6 +9,8 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
+from app.asset_version import CSS_VERSION
+
 from src.extraction.pipeline import extract
 from src.models import DeductionEntry, RemittanceStub, ValidationStatus, load_reason_codes
 from src.validation.reason_codes import validate_stub
@@ -18,6 +20,7 @@ router = APIRouter(prefix="/review")
 STUBS_DIR = Path(__file__).parent.parent.parent / "stubs"
 TEMPLATES_DIR = Path(__file__).parent.parent / "templates"
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+templates.env.globals["css_version"] = CSS_VERSION
 
 # In-memory store of processed results, keyed by filename.
 # Populated when stubs are processed via /process or /tour.

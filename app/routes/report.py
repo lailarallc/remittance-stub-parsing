@@ -21,6 +21,8 @@ from fastapi import APIRouter, Query, Request
 from fastapi.responses import HTMLResponse, Response
 from fastapi.templating import Jinja2Templates
 
+from app.asset_version import CSS_VERSION
+
 from src.extraction.pipeline import extract
 from src.ledger.reconciliation import (
     ANNUAL_TRADE_SPEND,
@@ -43,6 +45,7 @@ STUBS_DIR = Path(__file__).parent.parent.parent / "stubs"
 DATA_DIR = Path(__file__).parent.parent.parent / "data"
 TEMPLATES_DIR = Path(__file__).parent.parent / "templates"
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+templates.env.globals["css_version"] = CSS_VERSION
 
 
 def _format_currency(value) -> str:

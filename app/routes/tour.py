@@ -9,6 +9,8 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from sse_starlette.sse import EventSourceResponse
 
+from app.asset_version import CSS_VERSION
+
 from src.extraction.pipeline import extract
 from src.extraction.pdf_extractor import extract_stub
 from src.validation.reason_codes import validate_stub
@@ -18,6 +20,7 @@ router = APIRouter(prefix="/tour")
 STUBS_DIR = Path(__file__).parent.parent.parent / "stubs"
 TEMPLATES_DIR = Path(__file__).parent.parent / "templates"
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+templates.env.globals["css_version"] = CSS_VERSION
 
 # Tour steps: one per retailer, plus a broken stub to demonstrate flagging.
 TOUR_STEPS = [

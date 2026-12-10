@@ -1354,12 +1354,25 @@ a:hover {
     /* inherits base card styling */
 }
 
-/* Report tables */
+/* Phones: one stat card per row, so dollar figures at 36px fit the card. */
+@media (max-width: 640px) {
+    .report-stat-card {
+        flex-basis: 100%;
+    }
+}
+
+/* Report tables. The wrapper scrolls sideways on narrow screens so the
+   page itself never does; tables keep their columns intact. */
+
+.report-table-wrap {
+    overflow-x: auto;
+    margin: 20px 0;
+}
 
 .report-table {
     width: 100%;
     border-collapse: collapse;
-    margin: 20px 0;
+    margin: 0;
     font-size: 14px;
 }
 

@@ -337,20 +337,22 @@ async def report_pdf(
 
     try:
         from weasyprint import HTML
-        from weasyprint import default_url_fetcher
+        from weasyprint.urls import URLFetcher, URLFetcherResponse
 
         static_dir = Path(__file__).parent.parent / "static"
         static_prefix = static_dir.resolve().as_uri()
 
-        def _restricted_fetcher(url):
-            if url.startswith(static_prefix) or url.startswith("data:"):
-                return default_url_fetcher(url)
-            return {"string": "", "mime_type": "text/plain"}
+        class _RestrictedFetcher(URLFetcher):
+            # Only local static files and data: URIs; anything else gets an empty body.
+            def fetch(self, url, headers=None):
+                if url.startswith(static_prefix) or url.startswith("data:"):
+                    return super().fetch(url, headers)
+                return URLFetcherResponse(url, b"", {"Content-Type": "text/plain"})
 
         pdf_bytes = HTML(
             string=html_content,
             base_url=str(static_dir),
-            url_fetcher=_restricted_fetcher,
+            url_fetcher=_RestrictedFetcher(),
         ).write_pdf()
 
         return Response(

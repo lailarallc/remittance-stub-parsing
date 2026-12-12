@@ -166,6 +166,25 @@ async def test_report_pdf_returns_appropriate_response(client):
         assert "WeasyPrint" in response.text or "PDF generation" in response.text
 
 
+def _weasyprint_loads():
+    try:
+        import weasyprint  # noqa: F401
+    except Exception:  # ImportError, or OSError when pango/gobject are missing
+        return False
+    return True
+
+
+@pytest.mark.asyncio
+@pytest.mark.skipif(not _weasyprint_loads(), reason="WeasyPrint or its system libraries are absent")
+async def test_report_pdf_is_pdf_when_weasyprint_present(client):
+    """With WeasyPrint loadable (as in the Docker image), the PDF route must return a PDF, never 503."""
+    for url in ("/report/pdf?show_all=true", "/report/pdf?stubs=mass_retailer_stub_01.pdf"):
+        response = await client.get(url)
+        assert response.status_code == 200, (url, response.text[:200])
+        assert response.headers["content-type"] == "application/pdf"
+        assert response.content[:5] == b"%PDF-"
+
+
 @pytest.mark.asyncio
 async def test_report_pdf_no_stubs_returns_400(client):
     response = await client.get("/report/pdf")

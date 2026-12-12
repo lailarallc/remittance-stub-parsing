@@ -57,6 +57,8 @@
     --text-primary: #333333;
     --text-secondary: #595959;
     --gridline: #d9d9d9;
+    --london-90: #e0e0e0;
+    --london-95: #f2f2f2;
     --reference: #666666;
     --disabled: #b3b3b3;
     --ink: #0d0d0d;
@@ -1361,8 +1363,8 @@ a:hover {
     }
 }
 
-/* Report tables. The wrapper scrolls sideways on narrow screens so the
-   page itself never does; tables keep their columns intact. */
+/* Report tables. Above 640px the wrapper keeps any overflow inside its own
+   box; at 640px and below the tables stack instead (see the block below). */
 
 .report-table-wrap {
     overflow-x: auto;
@@ -1397,6 +1399,71 @@ a:hover {
     border-top: 2px solid var(--gridline);
     border-bottom: none;
     padding-top: 12px;
+}
+
+/* Phones: every data table stacks each row as a block of labeled lines.
+   Nothing scrolls sideways, in a box or otherwise (owner rule, 2026-12-09). */
+@media (max-width: 640px) {
+    .report-table-wrap { overflow-x: visible; }
+    .report-table,
+    .report-table tbody,
+    .report-table tfoot,
+    .report-table tr,
+    .report-table td,
+    .deductions-table,
+    .deductions-table tbody,
+    .deductions-table tr,
+    .deductions-table td { display: block; width: 100%; }
+    .report-table thead,
+    .deductions-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+    .report-table tr,
+    .deductions-table tr {
+        padding: 8px 0;
+        border-bottom: 1px solid var(--london-90);
+    }
+    .report-table td,
+    .report-table tfoot td,
+    .deductions-table td {
+        border: none;
+        padding: 4px 12px;
+    }
+    .report-table td[data-label],
+    .deductions-table td[data-label] {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        text-align: right;
+        overflow-wrap: anywhere;
+        min-width: 0;
+        white-space: normal;
+    }
+    .report-table td[data-label]::before,
+    .deductions-table td[data-label]::before {
+        content: attr(data-label);
+        flex: 0 0 auto;
+        font-family: var(--font-sans);
+        font-size: 13px;
+        text-align: left;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+    /* A blank cell would leave a bare label with nothing beside it. */
+    .report-table td:empty,
+    .report-table td[data-label]:empty,
+    .deductions-table td:empty,
+    .deductions-table td[data-label]:empty { display: none; }
+    .report-table tfoot tr {
+        background: var(--london-95);
+        border-top: 2px solid var(--gridline);
+    }
 }
 
 .report-code {

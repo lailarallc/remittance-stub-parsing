@@ -10,22 +10,22 @@
 
     {# Category breakdown table #}
     <div class="report-table-wrap">
-    <table class="report-table">
-        <thead>
-            <tr>
-                <th>Category</th>
-                <th>Count</th>
-                <th class="col-amount">Amount</th>
-                <th class="col-amount">Share</th>
+    <table class="report-table" role="table">
+        <thead role="rowgroup">
+            <tr role="row">
+                <th role="columnheader">Category</th>
+                <th role="columnheader">Count</th>
+                <th role="columnheader" class="col-amount">Amount</th>
+                <th role="columnheader" class="col-amount">Share</th>
             </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
             {% for cat_name, cat_data in sorted_categories %}
-            <tr>
-                <td class="category-name">{{ cat_name | replace("_", " ") | title }}</td>
-                <td>{{ cat_data.count }}</td>
-                <td class="col-amount">{{ cat_data.amount | format_currency }}</td>
-                <td class="col-amount">
+            <tr role="row">
+                <td role="cell" class="category-name">{{ cat_name | replace("_", " ") | title }}</td>
+                <td role="cell" data-label="Count">{{ cat_data.count }}</td>
+                <td role="cell" data-label="Amount" class="col-amount">{{ cat_data.amount | format_currency }}</td>
+                <td role="cell" data-label="Share" class="col-amount">
                     {% if total_deduction_amount > 0 %}
                     {{ "%.1f" | format((cat_data.amount / total_deduction_amount * 100) | float) }}%
                     {% else %}
@@ -35,12 +35,12 @@
             </tr>
             {% endfor %}
         </tbody>
-        <tfoot>
-            <tr>
-                <td><strong>Total</strong></td>
-                <td><strong>{{ total_deduction_count }}</strong></td>
-                <td class="col-amount"><strong>{{ total_deduction_amount | format_currency }}</strong></td>
-                <td class="col-amount"><strong>100.0%</strong></td>
+        <tfoot role="rowgroup">
+            <tr role="row">
+                <td role="cell"><strong>Total</strong></td>
+                <td role="cell" data-label="Count"><strong>{{ total_deduction_count }}</strong></td>
+                <td role="cell" data-label="Amount" class="col-amount"><strong>{{ total_deduction_amount | format_currency }}</strong></td>
+                <td role="cell" data-label="Share" class="col-amount"><strong>100.0%</strong></td>
             </tr>
         </tfoot>
     </table>

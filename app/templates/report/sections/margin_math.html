@@ -43,23 +43,23 @@
 
     {# Reconciliation summary table #}
     <div class="report-table-wrap">
-    <table class="report-table">
-        <thead>
-            <tr>
-                <th>Stub</th>
-                <th>Retailer</th>
-                <th>Match Status</th>
-                <th class="col-amount">Matched</th>
-                <th class="col-amount">Unmatched</th>
-                <th>Days Remaining</th>
+    <table class="report-table" role="table">
+        <thead role="rowgroup">
+            <tr role="row">
+                <th role="columnheader">Stub</th>
+                <th role="columnheader">Retailer</th>
+                <th role="columnheader">Match Status</th>
+                <th role="columnheader" class="col-amount">Matched</th>
+                <th role="columnheader" class="col-amount">Unmatched</th>
+                <th role="columnheader">Days Remaining</th>
             </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
             {% for sd in stubs_data %}
-            <tr>
-                <td><code class="report-code">{{ sd.filename }}</code></td>
-                <td>{{ sd.stub.retailer.display_name }}</td>
-                <td>
+            <tr role="row">
+                <td role="cell"><code class="report-code">{{ sd.filename }}</code></td>
+                <td role="cell" data-label="Retailer">{{ sd.stub.retailer.display_name }}</td>
+                <td role="cell" data-label="Match Status">
                     {% if sd.reconciliation.match_status.value == "matched" %}
                     <span class="report-badge report-badge-pass">MATCHED</span>
                     {% elif sd.reconciliation.match_status.value == "partial" %}
@@ -68,9 +68,9 @@
                     <span class="report-badge report-badge-fail">UNMATCHED</span>
                     {% endif %}
                 </td>
-                <td class="col-amount">{{ sd.reconciliation.matched_amount | format_currency }}</td>
-                <td class="col-amount">{{ sd.reconciliation.unmatched_amount | format_currency }}</td>
-                <td>
+                <td role="cell" data-label="Matched" class="col-amount">{{ sd.reconciliation.matched_amount | format_currency }}</td>
+                <td role="cell" data-label="Unmatched" class="col-amount">{{ sd.reconciliation.unmatched_amount | format_currency }}</td>
+                <td role="cell" data-label="Days Remaining">
                     {% if sd.reconciliation.dispute_window_days_remaining is not none %}
                     {{ sd.reconciliation.dispute_window_days_remaining }} {{ "day" if sd.reconciliation.dispute_window_days_remaining == 1 else "days" }}
                     {% else %}

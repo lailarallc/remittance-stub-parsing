@@ -23,44 +23,44 @@
 
     {# Validation results table #}
     <div class="report-table-wrap">
-    <table class="report-table">
-        <thead>
-            <tr>
-                <th>Stub</th>
-                <th>Retailer</th>
-                <th>Status</th>
-                <th>Arithmetic</th>
-                <th>Code Mapping</th>
-                <th>Issues</th>
+    <table class="report-table" role="table">
+        <thead role="rowgroup">
+            <tr role="row">
+                <th role="columnheader">Stub</th>
+                <th role="columnheader">Retailer</th>
+                <th role="columnheader">Status</th>
+                <th role="columnheader">Arithmetic</th>
+                <th role="columnheader">Code Mapping</th>
+                <th role="columnheader">Issues</th>
             </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
             {% for sd in stubs_data %}
-            <tr>
-                <td><code class="report-code">{{ sd.filename }}</code></td>
-                <td>{{ sd.stub.retailer.display_name }}</td>
-                <td>
+            <tr role="row">
+                <td role="cell"><code class="report-code">{{ sd.filename }}</code></td>
+                <td role="cell" data-label="Retailer">{{ sd.stub.retailer.display_name }}</td>
+                <td role="cell" data-label="Status">
                     {% if sd.validation.status.value == "verified" %}
                     <span class="report-badge report-badge-pass">VERIFIED</span>
                     {% else %}
                     <span class="report-badge report-badge-fail">FLAGGED</span>
                     {% endif %}
                 </td>
-                <td>
+                <td role="cell" data-label="Arithmetic">
                     {% if sd.validation.arithmetic_valid %}
                     <span class="report-check-pass">Balanced</span>
                     {% else %}
                     <span class="report-check-fail">Discrepancy{% if sd.validation.discrepancy_amount %} ({{ sd.validation.discrepancy_amount | format_currency }}){% endif %}</span>
                     {% endif %}
                 </td>
-                <td>
+                <td role="cell" data-label="Code Mapping">
                     {% if sd.validation.all_codes_mapped %}
                     <span class="report-check-pass">All mapped</span>
                     {% else %}
                     <span class="report-check-fail">Unmapped codes</span>
                     {% endif %}
                 </td>
-                <td>{{ sd.validation.details | length }}</td>
+                <td role="cell" data-label="Issues">{{ sd.validation.details | length }}</td>
             </tr>
             {% endfor %}
         </tbody>

@@ -58,22 +58,22 @@
     {% if stub.deductions %}
     <details class="stub-card-deductions">
         <summary>Deduction Details ({{ stub.deductions | length }})</summary>
-        <table class="deductions-table">
-            <thead>
-                <tr>
-                    <th>Invoice</th>
-                    <th>Reason Code</th>
-                    <th>Description</th>
-                    <th class="col-amount">Amount</th>
+        <table class="deductions-table" role="table">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th role="columnheader">Invoice</th>
+                    <th role="columnheader">Reason Code</th>
+                    <th role="columnheader">Description</th>
+                    <th role="columnheader" class="col-amount">Amount</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
                 {% for d in stub.deductions %}
-                <tr>
-                    <td>{{ d.invoice_number }}</td>
-                    <td><code>{{ d.reason_code }}</code></td>
-                    <td>{{ d.reason_description }}</td>
-                    <td class="col-amount">${{ "{:,.2f}".format(d.amount) }}</td>
+                <tr role="row">
+                    <td role="cell">{{ d.invoice_number }}</td>
+                    <td role="cell" data-label="Reason Code"><code>{{ d.reason_code }}</code></td>
+                    <td role="cell" data-label="Description">{{ d.reason_description }}</td>
+                    <td role="cell" data-label="Amount" class="col-amount">${{ "{:,.2f}".format(d.amount) }}</td>
                 </tr>
                 {% endfor %}
             </tbody>

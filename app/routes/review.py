@@ -95,7 +95,7 @@ def _get_flagged_stubs() -> list[dict]:
 @router.get("", response_class=HTMLResponse)
 async def review_queue(request: Request):
     """Review queue page listing all flagged stubs."""
-    flagged = _get_flagged_stubs()
+    flagged = await asyncio.to_thread(_get_flagged_stubs)
     return templates.TemplateResponse(
         request,
         "review.html",
@@ -107,13 +107,14 @@ async def review_queue(request: Request):
 async def review_detail(stub_filename: str, request: Request):
     """Review detail page with side-by-side PDF viewer and editable form."""
     _safe_stub_path(stub_filename)
-    result = _ensure_processed(stub_filename)
+    result = await asyncio.to_thread(_ensure_processed, stub_filename)
+    flagged = await asyncio.to_thread(_get_flagged_stubs)
 
     return templates.TemplateResponse(
         request,
         "review.html",
         context={
-            "flagged_stubs": _get_flagged_stubs(),
+            "flagged_stubs": flagged,
             "active_stub": result,
             **_review_context(result["stub"], result["validation"]),
         },
@@ -135,7 +136,7 @@ async def revalidate_stub(stub_filename: str, request: Request):
     _safe_stub_path(stub_filename)
 
     # Get the original stub for fields we don't edit
-    original = _ensure_processed(stub_filename)
+    original = await asyncio.to_thread(_ensure_processed, stub_filename)
     original_stub = original["stub"]
 
     form_data = await request.form()

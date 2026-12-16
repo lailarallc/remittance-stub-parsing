@@ -19,6 +19,25 @@ Each entry:
 
 ## Architecture & Pipeline
 
+### 2026-12-16 — The review queue's shared cache holds extractions only, never visitor edits
+- **Why:** `_processed_stubs` is module-level and shared by every visitor. Revalidate wrote each edit back into it, so one visitor balancing a broken stub removed it from everyone's queue and their typed values showed on other visitors' pages until a restart. Decided by the agent under the fork policy (reversible, recorded for owner review): an edit now lasts for that response only; reloading the page shows the original extraction.
+- **Scope:** app/routes/review.py. Writers of `_processed_stubs`: `_ensure_processed` only.
+- **Do not:** Write request data into a module-level object in any route in `app/routes/` (`demo.py`, `report.py`, `review.py`, `tour.py`). Per-visitor state needs a per-visitor store.
+
+### 2026-12-16 — Route query lists are filtered to known stubs; extraction runs off the event loop
+- **Why:** `/report?stubs=` passed any repeat count to `_process_stubs` (each repeat re-extracted and double-counted). `/review` and `/review/{stub}` extracted synchronously inside async handlers. `_parse_stub_list` now de-duplicates and filters against `stubs/`; review extraction uses `asyncio.to_thread`.
+- **Scope:** every route that extracts a PDF: `/report`, `/report/pdf`, `/review`, `/review/{stub}`, `/review/{stub}/revalidate`, `/process/{stub}` (demo.py), and the tour step-result and SSE stream routes (tour.py).
+- **Do not:** Call `extract`, `_ensure_processed`, `_get_flagged_stubs` or `_process_stubs` directly inside an `async def` route; wrap it in `asyncio.to_thread`.
+
+### 2026-12-16 — Client mode discloses every lenient ledger read; it does not drop rows
+- **Why:** A non-numeric CSV/XLSX amount was read as $0 (its deductions then count as fully recoverable), a bad date as no date, and a repeated invoice kept its last row, all silently. Rejecting such rows would change client figures and is an owner call; disclosure is the safe default. Each case is now a preflight warning, and every warning the run proceeds past prints under "Data notes" on the summary and in `summary.json`. Issues are taken from the row each invoice keeps. "NaN" and "Infinity" amounts count as non-numbers.
+- **Scope:** `client_mode._load_reference_ledger` tabular branch (amount, date, duplicate invoice); JSON branch still raises on a bad value.
+- **Do not:** Add a lenient fallback anywhere in `_load_reference_ledger` (amount, date, invoice number, or a new column) without adding its warning category to `_preflight`'s `ledger_messages`.
+
+### 2026-12-16 — Tests generate the demo stubs; no manual setup step
+- **Why:** `stubs/` is gitignored, so a fresh clone failed 62 route tests. `tests/conftest.py` generates seed-42 stubs at session start when the directory holds no PDFs. It does not replace a stale set (e.g. pre-role-label file names); delete `stubs/` to regenerate.
+- **Scope:** tests/conftest.py.
+
 ### 2026-11-16 — Demo stubs, pages and file names show role labels, never real partner names
 - **Why:** The demo generated payment documents headed with four real companies' names and filled with invented Cinderhaven dollar amounts, and the pages repeated those names beside the figures. Owner rule of 2026-11-05: a real partner name never shares a sentence, table row, chart or card with a Cinderhaven dollar figure.
 - **What:** Stub PDF headers and payer names, stub file names (`RetailerFormat.file_slug`), display names (`RetailerFormat.display_name`, `display_name` in each format config), the tour, explore, review and report pages, and the page descriptions all use role labels: national mass retailer, club retailer, distributor A, distributor B.

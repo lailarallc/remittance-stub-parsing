@@ -9,6 +9,33 @@ For things that didn't work, see FAILURES.md.
 
 ---
 
+## 2026-12-16 — /improve due batch: improvement pass (branch claude/improve-2026-12-16)
+
+**Started from:** Last HANDOFF entry was 2026-06-25; since then client mode (PR #1), CI gates, role labels, mobile fixes and the WeasyPrint 70 port landed on main (PRs #2–#10) without HANDOFF entries. Audit-only of 2026-09-23 listed the open concerns.
+
+**Where:** worktree `C:\Users\mssha\projects\published\remittance-stub-parsing-improve-2026-12-16`, branch `claude/improve-2026-12-16` from origin/main d9bf4be. Local commits only; not pushed, merged or deployed.
+
+**Did:**
+1. tests/conftest.py generates demo stubs when stubs/ is empty (fresh clone: 62 failures -> 0).
+2. /report and /report/pdf: ?stubs= de-duplicated and filtered to known stubs (no double counting, bounded work).
+3. /review extraction via asyncio.to_thread.
+4. Revalidate no longer writes visitor edits into the shared cache.
+5. Client mode: bad ledger amount (incl. NaN/Infinity), bad date and duplicate invoice are preflight warnings; every warning prints under "Data notes" (summary HTML + summary.json). No-ledger warning now says every deduction counts as recoverable and shows only the file name.
+6. client-mode.yml: token hint points at the org secret; v0.2.1 labels -> v0.2.2. CLAUDE.md stack filled; README clone URL -> lailarallc.
+7. ce-code-review (report-only, 4 reviewers): 2 fix commits from its findings.
+
+**State:** 239 passed, 1 skipped (WeasyPrint absent locally). Golden 4/4, client-mode 11/11, canonical drift clean. gitleaks history + tree clean.
+
+**Needs you:**
+- Merge approval: main deploys to Fly on push, so this branch needs your "merge it". It also changes demo behavior: a revalidate edit no longer persists on reload.
+- README "Data contract" line names six real retailers in the same paragraph as "~$3.6M/yr" and "3,357 chargebacks", against the 2026-11-05 partner-name rule. Left as is (naming/story call).
+- client-mode.yml still installs from `MsShawnP/lailara-engagement` (works via redirect); the stale hint text comes from engagement-template's copy. Fix there and re-vendor.
+- Shared checkout `published/remittance-stub-parsing` is on main at ab45009 (behind origin) with a stale pre-role-label `stubs/`; delete `stubs/` there before running tests.
+
+**Next:** Merge decision above. Later: cache /report show_all extraction; warm the /review cache at startup; /report/pdf tests for filtered ?stubs=. Next /improve 2027-01-13.
+
+---
+
 ## 2026-06-25 — Session wrap: reason code panel, factual fix, traffic-light color elimination
 
 **Started from:** Prior session's /wrap was incomplete (compacted mid-wrap). HANDOFF/FAILURES needed updating.

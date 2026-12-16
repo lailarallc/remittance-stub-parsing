@@ -5,7 +5,44 @@ session. For session-by-session state, see HANDOFF.md.
 
 ---
 
-No active arc. Project is built, deployed, and reviewed.
+## Active arc: Improvement pass 2026-12-16 (done on branch claude/improve-2026-12-16)
+
+**Goal:** Improvement pass: fresh-clone test run, bounded /report work, review-queue
+isolation and event-loop safety, honest client-mode ledger disclosures, stale CI and
+doc text.
+
+**Why this arc, why now:** Scheduled /improve on 2026-12-16 (audit of 2026-09-23 set
+the next review for 2026-12-22). Owner concerns, taken from that audit's open items:
+unbounded /report work, synchronous /review extraction with a shared edit cache,
+client mode silently coercing ledger amounts and overwriting duplicates. Audit found:
+62 of 234 tests fail on a fresh clone (stubs/ not generated), CLAUDE.md stack still
+TBD, client-mode CI hint points at a repo-level secret, HANDOFF stops at 2026-06-25.
+
+**Tasks:**
+- [x] Tests generate demo stubs when stubs/ is empty (tests/conftest.py)
+- [x] /report?stubs= de-duplicated and limited to the PDFs in stubs/
+- [x] /review extraction runs in asyncio.to_thread
+- [x] Revalidate no longer writes visitor edits into the shared cache
+- [x] Client mode warns on bad ledger amounts/dates and duplicate invoices; summary prints Data notes
+- [x] No-ledger warning states the real behavior and names only the file
+- [x] client-mode.yml token hint and version labels; CLAUDE.md stack; README clone URL
+- [x] Code review (ce-code-review, report-only) and its confirmed fixes
+
+**Out of scope:**
+- Cache extraction for /report?show_all=true (still re-extracts 15 PDFs per request; bounded, not cached). Needs a cache design; not a one-sitting fix.
+- _ensure_processed holds one lock for the whole extraction; a cold-cache burst queues threads. Warm the cache at startup in a later pass.
+- README data-contract line names real retailers beside a Cinderhaven figure: owner ruling (Needs you).
+- client-mode.yml install URL owner and the shared hint text: fix at engagement-template.
+- /report/pdf tests for filtered ?stubs= (WeasyPrint absent locally; route is skipped here).
+
+**Definition of done:** `pytest` passes from a clean clone with no setup step (239 passed,
+1 skipped locally); a repeated ?stubs= name renders the same report as one; a revalidate
+leaves the cached result and the queue unchanged; a dirty CSV ledger produces one Data
+note per issue type; both CI gates green locally.
+
+---
+
+No other active arc. Project is built, deployed, and reviewed.
 
 ---
 
@@ -60,3 +97,10 @@ check again.
 - **Top concerns:** Branch client-mode-2026-08 holds 17 unmerged commits (last Aug 8), so main and the live Fly deploy lag it, and HANDOFF.md (last entry 2026-06-25) and this PLAN never recorded the client-mode/CI work. The public demo has unbounded work per request (/report?stubs= accepts any repeat count and re-extracts every PDF uncached; /review extracts synchronously on the event loop and shares one mutable edit cache across all visitors). Demo stub payment dates run to 2026-07-30 while engagement.demo.yml says data_as_of 2026-01-31, and client_mode silently coerces bad ledger amounts to 0 and overwrites duplicate invoices.
 - **Action taken:** Audit only — no fixes this session
 - **Next review:** 2026-12-22
+
+### 2026-12-16 — Improvement pass
+- **Trigger:** Scheduled review (/improve due batch 2026-12-16)
+- **What was reviewed:** Code (routes, client mode), tests, CI workflows, workflow files, README/INPUT-SPEC, git hygiene, secrets (gitleaks history + tree: clean), ce-code-review (4 reviewers)
+- **What was fixed:** fresh-clone test run (conftest), /report ?stubs= dedupe + bound, /review off the event loop, revalidate no longer shares edits, client-mode ledger disclosures (bad amount incl. NaN/Infinity, bad date, duplicates) + Data notes, no-ledger warning text, client-mode.yml hint/labels, CLAUDE.md stack, README clone URL
+- **Deferred:** /report show_all extraction cache; startup cache warm for /review; README partner names beside figures (owner); engagement-template copy of client-mode.yml; /report/pdf filtered-stub tests
+- **Next review:** 2027-01-13

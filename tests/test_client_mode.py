@@ -203,6 +203,26 @@ def test_lenient_ledger_rows_are_disclosed_when_ledger_csv_is_dirty(demo_stub_di
     assert "Data notes" in html and "read as $0" in html
 
 
+def test_ledger_issues_count_the_kept_row_once_per_invoice_when_rows_repeat(tmp_path):
+    # B1 repeats three times (one duplicate invoice, not two); its bad first amount is
+    # replaced by a valid row, so it is not reported as read as $0. "NaN" and
+    # "Infinity" parse as Decimals but are not amounts, so they count as bad.
+    ledger = tmp_path / "ar_ledger.csv"
+    ledger.write_text(
+        "invoice_number,amount,date\n"
+        "B1,abc,2026-01-02\n"
+        "B1,10.00,2026-01-02\n"
+        "B1,12.00,2026-01-02\n"
+        "B2,NaN,2026-01-02\n"
+        "B3,Infinity,2026-01-02\n",
+        encoding="utf-8",
+    )
+    out, issues = client_mode._load_reference_ledger(ledger)
+    assert issues == {"bad-amount": ["B2", "B3"], "bad-date": [], "duplicate": ["B1"]}, issues
+    assert out["B1"]["amount"] == Decimal("12.00")
+    assert out["B2"]["amount"] == Decimal("0") and out["B3"]["amount"] == Decimal("0")
+
+
 def test_clean_run_has_no_data_notes(demo_stub_dir, tmp_path):
     result = client_mode.run(_cfg(tmp_path, _DEMO_CONFIG), str(demo_stub_dir), str(tmp_path / "out"))
     assert json.load(open(result["summary_json"], encoding="utf-8"))["data_notes"] == []

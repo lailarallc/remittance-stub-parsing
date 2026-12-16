@@ -90,25 +90,33 @@ def _load_reference_ledger(path: Path) -> tuple[dict, dict[str, list[str]]]:
     amt_c = cols.get("amount")
     date_c = cols.get("date")
     out = {}
+    row_issues: dict[str, set[str]] = {}  # issues of the row each invoice kept
     for _, row in read.frame.iterrows():
         inv = str(row[inv_c]).strip()
         if not inv:
             continue
+        flags = set()
         try:
             amt = Decimal(str(row[amt_c]).strip()) if amt_c else Decimal("0")
+            if not amt.is_finite():  # "NaN"/"Infinity" parse but are not amounts
+                raise ValueError(amt)
         except Exception:
             amt = Decimal("0")
-            issues["bad-amount"].append(inv)
+            flags.add("bad-amount")
         d = None
         if date_c:
             try:
                 d = date.fromisoformat(str(row[date_c]).strip())
             except Exception:
                 d = None
-                issues["bad-date"].append(inv)
-        if inv in out:
+                flags.add("bad-date")
+        if inv in out and inv not in issues["duplicate"]:
             issues["duplicate"].append(inv)
         out[inv] = {"amount": amt, "date": d}
+        row_issues[inv] = flags  # a later row replaces the earlier row's issues
+    for inv, flags in row_issues.items():
+        for flag in sorted(flags):
+            issues[flag].append(inv)
     return out, issues
 
 

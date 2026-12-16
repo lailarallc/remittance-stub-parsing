@@ -171,6 +171,11 @@ def test_missing_ledger_proceeds_with_warning(demo_stub_dir, tmp_path):
     assert result["status"] == "ok"
     html = open(result["report"], encoding="utf-8").read()
     assert "proceeded with warnings" in html
+    notes = json.load(open(result["summary_json"], encoding="utf-8"))["data_notes"]
+    assert notes == [
+        "No reference AR ledger loaded from does-not-exist.json — no deduction can be "
+        "matched, so every deduction counts as recoverable"
+    ], notes
 
 
 def test_lenient_ledger_rows_are_disclosed_when_ledger_csv_is_dirty(demo_stub_dir, tmp_path):

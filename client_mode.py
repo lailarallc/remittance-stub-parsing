@@ -148,8 +148,8 @@ def _preflight(pdfs: list[Path], config_dir: Path, ledger_path: Path,
     if not ledger:
         findings.append(Finding(
             severity="warning", category="no-reference-ledger",
-            message=(f"No reference AR ledger loaded from {ledger_path} — deductions "
-                     f"cannot be reconciled; recoverable totals will be unavailable"),
+            message=(f"No reference AR ledger loaded from {ledger_path.name} — no "
+                     f"deduction can be matched, so every deduction counts as recoverable"),
             spec_ref="INPUT-SPEC §3"))
     ledger_messages = {
         "bad-amount": ("ledger row(s) had an amount that is not a number; read as $0, "

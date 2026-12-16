@@ -107,6 +107,18 @@ def _scan_stub_filenames() -> list[str]:
     return sorted(f.name for f in STUBS_DIR.glob("*.pdf"))
 
 
+def _parse_stub_list(stubs: str) -> list[str]:
+    """Turn the ?stubs= query value into a list of known stub filenames.
+
+    Keeps first-seen order, drops repeats (a repeated name would count its
+    deductions twice) and drops names not in the stubs directory, so one request
+    can never extract more than the demo's own PDFs.
+    """
+    available = set(_scan_stub_filenames())
+    names = (s.strip() for s in stubs.split(","))
+    return list(dict.fromkeys(n for n in names if n in available))
+
+
 def _process_stubs(filenames: list[str]) -> dict:
     """Process a list of stubs and compute aggregate report data.
 
@@ -285,7 +297,7 @@ async def report_page(
     if show_all:
         filenames = _scan_stub_filenames()
     else:
-        filenames = [s.strip() for s in stubs.split(",") if s.strip()]
+        filenames = _parse_stub_list(stubs)
 
     report_data = await asyncio.to_thread(_process_stubs, filenames)
 
@@ -316,7 +328,7 @@ async def report_pdf(
     if show_all:
         filenames = _scan_stub_filenames()
     elif stubs:
-        filenames = [s.strip() for s in stubs.split(",") if s.strip()]
+        filenames = _parse_stub_list(stubs)
     else:
         return Response(
             content="No stubs specified. Use ?show_all=true or ?stubs=file1.pdf,file2.pdf",

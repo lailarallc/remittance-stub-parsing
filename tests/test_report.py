@@ -118,6 +118,26 @@ async def test_report_single_stub_returns_200(client):
     assert "mass_retailer_stub_01.pdf" in response.text
 
 
+def test_stub_list_drops_repeats_and_unknown_names_when_parsed():
+    from app.routes.report import _parse_stub_list
+
+    names = _parse_stub_list(
+        "mass_retailer_stub_01.pdf, mass_retailer_stub_01.pdf,../secret.pdf,"
+        "nope.pdf,club_retailer_stub_01.pdf," + "mass_retailer_stub_01.pdf," * 500
+    )
+    assert names == ["mass_retailer_stub_01.pdf", "club_retailer_stub_01.pdf"], names
+
+
+@pytest.mark.asyncio
+async def test_report_counts_a_stub_once_when_it_is_repeated_in_the_query(client):
+    once = await client.get("/report?stubs=mass_retailer_stub_01.pdf&show_all=false")
+    twice = await client.get(
+        "/report?stubs=mass_retailer_stub_01.pdf,mass_retailer_stub_01.pdf&show_all=false"
+    )
+    assert once.status_code == twice.status_code == 200
+    assert once.text == twice.text, "a repeated stub name changed the report"
+
+
 # --- report selector (no params) ---
 
 

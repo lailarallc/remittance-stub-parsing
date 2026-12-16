@@ -184,7 +184,7 @@ async def test_revalidate_returns_updated_result(client):
 
 
 @pytest.mark.asyncio
-async def test_revalidate_leaves_shared_queue_unchanged_when_a_visitor_edits(client):
+async def test_keeps_shared_queue_unchanged_when_a_visitor_revalidates_an_edit(client):
     name = "mass_retailer_stub_broken_arithmetic.pdf"
     await client.get(f"/review/{name}")
     before = _processed_stubs[name]
@@ -198,8 +198,10 @@ async def test_revalidate_leaves_shared_queue_unchanged_when_a_visitor_edits(cli
         },
     )
     assert response.status_code == 200
+    assert "status-verified" in response.text, "response does not reflect the visitor edit"
 
     assert _processed_stubs[name] is before, "visitor edit replaced the shared cache entry"
+    assert before["validation"].status.value == "flagged", "shared cached result was changed"
     queue = await client.get("/review")
     assert name in queue.text, "edited stub vanished from the shared review queue"
 

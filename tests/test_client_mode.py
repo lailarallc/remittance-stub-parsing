@@ -223,7 +223,7 @@ def test_ledger_issues_count_the_kept_row_once_per_invoice_when_rows_repeat(tmp_
     assert out["B2"]["amount"] == Decimal("0") and out["B3"]["amount"] == Decimal("0")
 
 
-def test_clean_run_has_no_data_notes(demo_stub_dir, tmp_path):
+def test_reports_no_data_notes_when_run_is_clean(demo_stub_dir, tmp_path):
     result = client_mode.run(_cfg(tmp_path, _DEMO_CONFIG), str(demo_stub_dir), str(tmp_path / "out"))
     assert json.load(open(result["summary_json"], encoding="utf-8"))["data_notes"] == []
     assert "Data notes" not in open(result["report"], encoding="utf-8").read()

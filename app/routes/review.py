@@ -192,14 +192,8 @@ async def revalidate_stub(stub_filename: str, request: Request):
     # Revalidate
     validation = validate_stub(updated_stub, stub_id=stub_filename)
 
-    # Update the cache
-    with _processed_lock:
-        _processed_stubs[stub_filename] = {
-            "stub": updated_stub,
-            "validation": validation,
-            "extraction_method": original["extraction_method"],
-            "filename": stub_filename,
-        }
+    # The edit is not written back to _processed_stubs: that cache is shared by
+    # every visitor, so one visitor's edits must not change another's queue.
 
     # Return the review form partial with updated data
     return templates.TemplateResponse(

@@ -65,21 +65,24 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def _load_reference_ledger(path: Path) -> dict:
+def _load_reference_ledger(path: Path) -> tuple[dict, dict[str, list[str]]]:
     """Load the client AR ledger: {invoice_number: {amount: Decimal, date: date}}.
 
     Accepts JSON ({"invoices": {...}}) or CSV/XLSX (invoice_number, amount, date)
-    via the tolerant reader.
+    via the tolerant reader. Also returns the invoice numbers of tabular rows that
+    were read leniently, keyed by issue ("bad-amount", "bad-date", "duplicate"),
+    so preflight can disclose them instead of letting them pass silently.
     """
+    issues: dict[str, list[str]] = {"bad-amount": [], "bad-date": [], "duplicate": []}
     if not path.exists():
-        return {}
+        return {}, issues
     if path.suffix.lower() == ".json":
         data = json.loads(path.read_text(encoding="utf-8-sig"))
         out = {}
         for inv, rec in data.get("invoices", {}).items():
             out[str(inv)] = {"amount": Decimal(str(rec["amount"])),
                              "date": date.fromisoformat(rec["date"])}
-        return out
+        return out, issues
     from lailara_engagement import read_table
     read = read_table(str(path))
     cols = {c.lower(): c for c in read.columns}
@@ -95,14 +98,18 @@ def _load_reference_ledger(path: Path) -> dict:
             amt = Decimal(str(row[amt_c]).strip()) if amt_c else Decimal("0")
         except Exception:
             amt = Decimal("0")
+            issues["bad-amount"].append(inv)
         d = None
         if date_c:
             try:
                 d = date.fromisoformat(str(row[date_c]).strip())
             except Exception:
                 d = None
+                issues["bad-date"].append(inv)
+        if inv in out:
+            issues["duplicate"].append(inv)
         out[inv] = {"amount": amt, "date": d}
-    return out
+    return out, issues
 
 
 def _config_dir(config) -> Path:
@@ -111,7 +118,7 @@ def _config_dir(config) -> Path:
 
 
 def _preflight(pdfs: list[Path], config_dir: Path, ledger_path: Path,
-               ledger: dict) -> PreflightReport:
+               ledger: dict, ledger_issues: dict[str, list[str]]) -> PreflightReport:
     findings: list[Finding] = []
     disclosures: list[str] = []
     known = {p.name for p in discover_plugins(config_dir)}
@@ -144,6 +151,20 @@ def _preflight(pdfs: list[Path], config_dir: Path, ledger_path: Path,
             message=(f"No reference AR ledger loaded from {ledger_path} — deductions "
                      f"cannot be reconciled; recoverable totals will be unavailable"),
             spec_ref="INPUT-SPEC §3"))
+    ledger_messages = {
+        "bad-amount": ("ledger row(s) had an amount that is not a number; read as $0, "
+                       "so any deduction against them counts as fully unmatched"),
+        "bad-date": "ledger row(s) had a date that is not YYYY-MM-DD; read as no date",
+        "duplicate": ("ledger invoice number(s) appear more than once; the last row "
+                      "wins and earlier rows are ignored"),
+    }
+    for category, invoices in ledger_issues.items():
+        if invoices:
+            findings.append(Finding(
+                severity="warning", category=f"ledger-{category}",
+                message=f"{len(invoices)} {ledger_messages[category]}",
+                examples=tuple(invoices[:5]), total=len(invoices),
+                spec_ref="INPUT-SPEC §3"))
 
     has_error = any(f.severity == "error" for f in findings)
     has_warning = any(f.severity == "warning" for f in findings)
@@ -160,7 +181,7 @@ def run(config_path: str, input_path: str, out_dir: str, *, final: bool = False)
     config_dir = _config_dir(config)
     ledger_raw = config.raw.get("reference_ledger") or config.basis.get("reference_ledger")
     ledger_path = Path(ledger_raw) if ledger_raw else Path("data/cinderhaven_reference.json")
-    ledger = _load_reference_ledger(ledger_path)
+    ledger, ledger_issues = _load_reference_ledger(ledger_path)
 
     in_dir = Path(input_path)
     pdfs = sorted(in_dir.glob("*.pdf")) if in_dir.is_dir() else ([in_dir] if in_dir.suffix == ".pdf" else [])
@@ -169,7 +190,7 @@ def run(config_path: str, input_path: str, out_dir: str, *, final: bool = False)
     out.mkdir(parents=True, exist_ok=True)
 
     input_refs = [InputRef(filename=p.name, sha256=_sha256(p), n_rows=0, n_cols=0) for p in pdfs]
-    report = _preflight(pdfs, config_dir, ledger_path, ledger)
+    report = _preflight(pdfs, config_dir, ledger_path, ledger, ledger_issues)
     provenance = build_provenance(
         tool=TOOL, tool_version=TOOL_VERSION,
         inputs=input_refs or [InputRef(filename="(none)", sha256="", n_rows=0, n_cols=0)],
@@ -231,6 +252,9 @@ def run(config_path: str, input_path: str, out_dir: str, *, final: bool = False)
         "past_window": str(past_window),
         "by_format": {k: {**v, "amount": str(v["amount"])} for k, v in by_format.items()},
         "by_category": {k: str(v) for k, v in by_category.items()},
+        # Preflight warnings the run proceeded past, printed on the report so a
+        # reader sees what was read leniently (e.g. a $0 ledger amount).
+        "data_notes": [f.message for f in report.findings if f.severity == "warning"],
     }
     json_dir = out / "json"
     json_dir.mkdir(parents=True, exist_ok=True)
@@ -257,6 +281,12 @@ def _summary_html(config, s, provenance: Provenance, *, draft: bool) -> str:
     cat_rows = "".join(
         f"<tr><td>{esc(k)}</td><td class=num>{_fmt(v)}</td></tr>"
         for k, v in sorted(s["by_category"].items(), key=lambda kv: Decimal(kv[1]), reverse=True))
+    notes = s.get("data_notes") or []
+    notes_html = (
+        "<section class=ll-section><h2 class=ll-h2>Data notes</h2><ul>"
+        + "".join(f"<li>{esc(n)}</li>" for n in notes)
+        + "</ul></section>"
+    ) if notes else ""
     return f"""<!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width, initial-scale=1">
 <title>Remittance Recovery — {esc(config.client_name)}</title><style>{_css(draft)}</style></head>
@@ -291,6 +321,7 @@ def _summary_html(config, s, provenance: Provenance, *, draft: bool) -> str:
   not the {esc(s['data_as_of'])} data-window end, and not the wall clock) against a
   {s['dispute_window_days']}-day window from config.</p>
 </section>
+{notes_html}
 {provenance.to_html()}
 </main></body></html>"""
 

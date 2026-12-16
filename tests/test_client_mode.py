@@ -173,6 +173,37 @@ def test_missing_ledger_proceeds_with_warning(demo_stub_dir, tmp_path):
     assert "proceeded with warnings" in html
 
 
+def test_lenient_ledger_rows_are_disclosed_when_ledger_csv_is_dirty(demo_stub_dir, tmp_path):
+    # A tabular ledger with a non-numeric amount, a bad date and a repeated invoice
+    # still runs, but each lenient read is named on the report, not hidden.
+    ledger = tmp_path / "ar_ledger.csv"
+    ledger.write_text(
+        "invoice_number,amount,date\n"
+        "A1,100.00,2026-01-02\n"
+        "A2,n/a,2026-01-03\n"
+        "A1,50.00,2026-01-05\n"
+        "A3,10.00,01/05/2026\n",
+        encoding="utf-8",
+    )
+    text = _MERIDIAN_CONFIG.replace("does-not-exist.json", ledger.as_posix())
+    result = client_mode.run(_cfg(tmp_path, text), str(demo_stub_dir), str(tmp_path / "out"))
+    assert result["status"] == "ok"
+
+    notes = json.load(open(result["summary_json"], encoding="utf-8"))["data_notes"]
+    assert len(notes) == 3, notes
+    assert any(n.startswith("1 ledger row(s) had an amount") for n in notes), notes
+    assert any(n.startswith("1 ledger row(s) had a date") for n in notes), notes
+    assert any(n.startswith("1 ledger invoice number(s) appear more") for n in notes), notes
+    html = open(result["report"], encoding="utf-8").read()
+    assert "Data notes" in html and "read as $0" in html
+
+
+def test_clean_run_has_no_data_notes(demo_stub_dir, tmp_path):
+    result = client_mode.run(_cfg(tmp_path, _DEMO_CONFIG), str(demo_stub_dir), str(tmp_path / "out"))
+    assert json.load(open(result["summary_json"], encoding="utf-8"))["data_notes"] == []
+    assert "Data notes" not in open(result["report"], encoding="utf-8").read()
+
+
 def test_final_drops_watermark(demo_stub_dir, tmp_path):
     cfg = _cfg(tmp_path, _DEMO_CONFIG)
     result = client_mode.run(cfg, str(demo_stub_dir), str(tmp_path / "out"), final=True)

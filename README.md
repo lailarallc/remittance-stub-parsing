@@ -25,7 +25,7 @@ A unified ledger with arithmetic validation changes the economics. Extraction is
 ## Quick start
 
 ```bash
-git clone https://github.com/MsShawnP/remittance-stub-parsing.git
+git clone https://github.com/lailarallc/remittance-stub-parsing.git
 cd remittance-stub-parsing
 python -m venv .venv
 .venv\Scripts\activate        # Windows

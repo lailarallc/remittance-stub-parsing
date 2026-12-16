@@ -15,10 +15,14 @@ anyone reconciles it?
 ## Stack and tools
 
 - Primary language: Python
-- Key packages/libraries: TBD (deciding during /clarify and /ce:plan)
-- Database: SQLite (output ledger)
-- Entry point: TBD
-- Other tools: TBD
+- Key packages/libraries: pdfplumber (extraction), anthropic (optional LLM
+  fallback, needs ANTHROPIC_API_KEY), Pydantic, FastAPI + Uvicorn, Jinja2 + HTMX
+  + sse-starlette, WeasyPrint 70 (report PDF), FPDF2 (synthetic stubs), PyYAML
+- Database: SQLite (output ledger, `src/ledger/database.py`; not wired to the web routes)
+- Entry points: `uvicorn app.main:app` (demo site), `python client_mode.py` (client
+  runs, needs lailara_engagement)
+- Other tools: Fly.io (deploy on push to main), pytest; demo stubs are generated
+  into gitignored `stubs/` (tests do this themselves via `tests/conftest.py`)
 
 ## Tier
 

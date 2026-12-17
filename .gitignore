@@ -22,6 +22,7 @@ stubs/
 
 # Security - secret leak prevention
 .env.*
+!.env.example
 *.pem
 secrets.*
 

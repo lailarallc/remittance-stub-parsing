@@ -69,7 +69,7 @@ The app works without an `ANTHROPIC_API_KEY` — pdfplumber handles extraction a
 
 ## Data contract
 
-**Canonical baseline:** 50 SKUs · 5 product lines (AS·PS·SC·DG·SB) · 6 retailers (Walmart·Costco·Whole Foods·Sprouts·Kroger·Regional Group) · 10 channels (6 retail + UNFI·KeHE·DPI + DTC). Cinderhaven is a fictional ~$25M specialty food brand; data is synthetic, methodology and deliverables are real. Reconciliation uses the canonical 3,357 chargebacks and ~$3.6M/yr all-in trade cost from cinderhaven-data-platform.
+**Canonical baseline:** 50 SKUs · 5 product lines (AS·PS·SC·DG·SB) · 6 retailers (national mass retailer·club retailer·natural grocer·regional natural grocer·conventional grocer·Regional Group) · 10 channels (6 retail + distributor A·distributor B·distributor C + DTC). Cinderhaven is a fictional ~$25M specialty food brand; data is synthetic, methodology and deliverables are real. Reconciliation uses the canonical 3,357 chargebacks and ~$3.6M/yr all-in trade cost from cinderhaven-data-platform.
 
 ## Client engagement use
 

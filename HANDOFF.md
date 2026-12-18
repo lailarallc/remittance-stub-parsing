@@ -390,3 +390,15 @@ TBD). Ready for /clarify to scope the work.
 **Next:** Nothing open from this change.
 
 ---
+
+## 2026-12-18 11:46
+
+**What changed:** Partner names in README replaced by role labels; improvement pass merged.
+
+**Why:** Partner-name rule of 2026-11-05; owner approved 2026-12-18 (NEEDS-YOU #141).
+
+**State:** Merge redeploys remittance.lailarallc.com. A review-queue edit now lasts for that response only.
+
+**Next:** Delete the stale stubs/ in the shared checkout before running tests there.
+
+---

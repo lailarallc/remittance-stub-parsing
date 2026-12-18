@@ -378,3 +378,15 @@ TBD). Ready for /clarify to scope the work.
 **Next:** Start new session. First action: verify Cinderhaven canonical figures against current SSOT (query Postgres), update all docs with correct numbers, then run /ce:work on the plan.
 
 ---
+
+## 2026-12-17 19:12
+
+**What changed:** `src/extraction/llm_extractor.py` now load secrets from this repo's gitignored `.env` (PR #14).
+
+**Why:** Secrets come from the repo's own `.env`, never from Windows variables (global CLAUDE.md, 2026-12-17). CI and live apps keep their own secrets.
+
+**State:** Reads no database login; `.env` loading covers the extractor's API key. No live API call was made.
+
+**Next:** Nothing open from this change.
+
+---

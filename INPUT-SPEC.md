@@ -58,7 +58,13 @@ be verified and to compute dispute-window exposure. JSON or CSV/XLSX:
 reference_ledger: "client-data/ar_ledger.csv"
 ```
 
-Without a ledger the run proceeds with a **warning** and omits recoverable totals.
+Without a ledger the run proceeds with a **warning**; no deduction can match, so
+every deduction counts as recoverable.
+
+In a CSV/XLSX ledger, a row whose amount is not a number is read as $0, a date
+that is not ISO is read as no date, and a repeated invoice number keeps its last
+row. Each of these proceeds with a **warning** and is listed under "Data notes"
+on the summary and in `json/summary.json` (`data_notes`).
 
 ## 4. Basis & window (engagement.yml)
 

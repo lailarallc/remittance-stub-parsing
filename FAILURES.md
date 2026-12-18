@@ -31,6 +31,14 @@ quarto" or "scope, scrollytelling, decoration"]
 
 ## Entries
 
+### 2026-12-16 — `pytest` on a fresh clone failed 62 route tests
+
+**Attempted:** Ran the full suite in a fresh worktree as the /improve baseline (62 failed, 171 passed, 1 skipped).
+
+**Why it didn't work:** `stubs/` is gitignored and only the README setup step and the Dockerfile generate it. Every route test that reads a stub got a 404. The shared checkout also holds a stale pre-role-label stub set (`costco_stub_01.pdf` etc.), which fails the same tests for a different reason.
+
+**What we tried instead:** `tests/conftest.py` generates the seed-42 stubs when the directory holds no PDFs (233 passed after generation; 239 with the new tests). A stale set is not replaced: delete `stubs/` and rerun.
+
 ### 2026-06-04 — Legacy "464 chargebacks / $5.4M / 18 months" triple was wrong on all three counts
 
 **Attempted:** Used figures from the portfolio_project_brief_remittance_parsing.md as canonical Cinderhaven numbers: 464 chargebacks, $5.4M all-in trade cost, 18-month window. These propagated into PLAN.md, requirements doc, and implementation plan.

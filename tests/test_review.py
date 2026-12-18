@@ -184,6 +184,29 @@ async def test_revalidate_returns_updated_result(client):
 
 
 @pytest.mark.asyncio
+async def test_keeps_shared_queue_unchanged_when_a_visitor_revalidates_an_edit(client):
+    name = "mass_retailer_stub_broken_arithmetic.pdf"
+    await client.get(f"/review/{name}")
+    before = _processed_stubs[name]
+
+    # A visitor balances the stub by editing net cash and clearing deductions.
+    response = await client.post(
+        f"/review/{name}/revalidate",
+        data={
+            "gross_invoice": str(before["stub"].gross_invoice),
+            "net_cash": str(before["stub"].gross_invoice),
+        },
+    )
+    assert response.status_code == 200
+    assert "status-verified" in response.text, "response does not reflect the visitor edit"
+
+    assert _processed_stubs[name] is before, "visitor edit replaced the shared cache entry"
+    assert before["validation"].status.value == "flagged", "shared cached result was changed"
+    queue = await client.get("/review")
+    assert name in queue.text, "edited stub vanished from the shared review queue"
+
+
+@pytest.mark.asyncio
 async def test_revalidate_returns_404_when_stub_missing(client):
     response = await client.post(
         "/review/nonexistent.pdf/revalidate",

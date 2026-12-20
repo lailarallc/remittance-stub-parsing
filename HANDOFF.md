@@ -402,3 +402,15 @@ TBD). Ready for /clarify to scope the work.
 **Next:** Delete the stale stubs/ in the shared checkout before running tests there.
 
 ---
+
+## 2026-12-20 10:43
+
+**What changed:** Fly deploys wait for the full test suite, and setup-flyctl is pinned to 1.6
+
+**Why:** A failing test could still reach the live app, and the deploy tool was an unpinned master (NEEDS-YOU #144).
+
+**State:** Workflow files only; no app code or figure changed. The suite runs on this PR and again before every deploy.
+
+**Next:** Nothing open from this change.
+
+---

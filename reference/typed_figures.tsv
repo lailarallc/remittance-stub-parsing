@@ -7,3 +7,4 @@ docs/canonical_propagation.md	trade.structural_annual.trailing_52w	1	,.2f	struct
 docs/canonical_propagation.md	trade.op_waste_annual.trailing_365d	1	,.2f	op waste ${}/yr
 docs/canonical_propagation.md	trade.all_in_total.trailing_36m	1	,.2f	all-in total ${} 
 docs/canonical_propagation.md	revenue.retail_scan.trailing_12m	1	,.2f	denominator ${}.
+docs/canonical_propagation.md	trade.all_in_total.trailing_36m	1000000	.1f	"${}M all-in trade over 36 months"

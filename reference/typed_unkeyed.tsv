@@ -8,7 +8,6 @@ README.md:72	6 retailers	6	retailer count	canon universe.retailers	restatement	n
 README.md:72	10 channels	10	channel count (6 retail + 3 distributors + DTC)	canon universe	restatement	no
 README.md:72	~$25M		company size, annual revenue	prose only	prose-only	no
 app/templates/report/sections/what_this_means.html:3	$25M		company size, annual revenue	prose only	prose-only	no
-docs/canonical_propagation.md:20	$10.7M	10669827.88	all-in trade, 36-month total	canon trade.all_in_total.trailing_36m	restatement	no
 tests/test_demo_golden.py:42	15	15	demo remittance stubs parsed	committed synthetic stubs (src/stub_generator/*) via app/routes/report.py	fixed-input	no
 tests/test_demo_golden.py:48	155	155	demo deduction line count across 15 stubs	committed synthetic stubs via app/routes/report.py	fixed-input	no
 tests/test_demo_golden.py:49	"Decimal(""207835.06"")"	207835.06	demo total deduction amount across 15 stubs	committed synthetic stubs via app/routes/report.py	fixed-input	no

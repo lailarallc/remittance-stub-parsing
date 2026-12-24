@@ -1,0 +1,17 @@
+# Typed figures this repo prints with no canon key (owner, 2026-11-15; plan U19, U22).
+# One row per figure per location. The platform's fleet check holds the row count to a ceiling that only
+# falls: give a figure a key (or stop printing it) and delete its row. listed=yes: the read map names it, and
+# U19 owes its key; listed=no: U22 works it down. Generated from the 2026-11-15 manifest pass.
+file_line	printed	exact_value	meaning	source	kind	listed
+README.md:72	5 product lines	5	product line count	canon universe.product_lines	restatement	no
+README.md:72	6 retailers	6	retailer count	canon universe.retailers	restatement	no
+README.md:72	10 channels	10	channel count (6 retail + 3 distributors + DTC)	canon universe	restatement	no
+README.md:72	~$25M		company size, annual revenue	prose only	prose-only	no
+app/templates/report/sections/what_this_means.html:3	$25M		company size, annual revenue	prose only	prose-only	no
+tests/test_demo_golden.py:42	15	15	demo remittance stubs parsed	committed synthetic stubs (src/stub_generator/*) via app/routes/report.py	fixed-input	no
+tests/test_demo_golden.py:48	155	155	demo deduction line count across 15 stubs	committed synthetic stubs via app/routes/report.py	fixed-input	no
+tests/test_demo_golden.py:49	"Decimal(""207835.06"")"	207835.06	demo total deduction amount across 15 stubs	committed synthetic stubs via app/routes/report.py	fixed-input	no
+tests/test_demo_golden.py:55	"Decimal(""207338.44"")"	207338.44	demo recoverable total (headline)	committed synthetic stubs + data/cinderhaven_reference.json via report.py	fixed-input	no
+tests/test_demo_golden.py:56	"Decimal(""26173.80"")"	26173.80	demo recoverable within 90-day dispute window	report.py with DISPUTE_WINDOW_DAYS=90 (reconciliation.py:18)	fixed-input	no
+tests/test_demo_golden.py:57	"Decimal(""181164.64"")"	181164.64	demo recoverable past dispute window	report.py	fixed-input	no
+tests/test_demo_golden.py:63	13	13	demo stubs verified against reference invoices	data/cinderhaven_reference.json (18 invoices)	fixed-input	no

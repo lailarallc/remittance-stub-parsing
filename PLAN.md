@@ -42,6 +42,25 @@ note per issue type; both CI gates green locally.
 
 ---
 
+## Arc: Field scoring and failure report (2026-12-27, done)
+
+**Goal:** Score every field the parser returns against the record its stub was made
+from, and report what failed and why. From the 2027 plan's later list (data and
+process hygiene), picked by Shawn on 2026-12-27.
+
+**Tasks:**
+- [x] Stub generators keep the record each PDF was written from (`generate_stubs_with_truth`)
+- [x] `src/scoring.py`: match or miss per field; a miss is empty or a different value; the cause is read off the stub's text
+- [x] `/scoring` page: field by layout grid, ranked failure report, one stub beside its scored lines
+- [x] Tests: the scoring rules, the counted figures, the page copy rules
+
+**Out of scope:**
+- Changing the parser. It files the club retailer's reference number as the invoice number; the page reports this and does not fix it. Owner call.
+- The 2027 look (Source Serif 4, dark forest). This tool still has the old one.
+- The home page's "optional LLM pass" sentence, which the no-AI rule for public copy would remove. Owner call.
+
+---
+
 No other active arc. Project is built, deployed, and reviewed.
 
 ---

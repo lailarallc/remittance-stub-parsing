@@ -1654,3 +1654,125 @@ a:hover {
 .is-hidden {
     display: none !important;
 }
+
+/* --- Field scoring page --- */
+
+.score-flag {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--teal-dark);
+    margin-bottom: 8px;
+}
+
+.score-section {
+    margin-top: var(--section-gap);
+}
+
+.score-note {
+    color: var(--text-secondary);
+    max-width: 75ch;
+    margin: 0 0 12px;
+}
+
+.score-grid th[scope="row"] {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 14px;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--gridline);
+}
+
+.score-cell {
+    white-space: nowrap;
+}
+
+.report-table td.score-none,
+.report-table td.score-none::before {
+    background-color: var(--navy);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.report-table td.score-some,
+.report-table td.score-miss {
+    background-color: var(--info-bg);
+    color: var(--info-text);
+    font-weight: 600;
+}
+
+.failure-list {
+    list-style: none;
+    padding-left: 0;
+    display: grid;
+    gap: 12px;
+    max-width: 860px;
+}
+
+.failure-item {
+    background-color: #ffffff;
+    border: 1px solid var(--gridline);
+    border-left: 4px solid var(--navy-light);
+    border-radius: var(--border-radius);
+    padding: 14px 18px;
+}
+
+.failure-item p {
+    margin: 0 0 6px;
+}
+
+.failure-wrong {
+    border-left-color: var(--navy);
+}
+
+.failure-head {
+    font-size: 17px;
+}
+
+.failure-kind {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--navy);
+}
+
+.failure-example {
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.score-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.score-pair > * {
+    min-width: 0;
+}
+
+.score-frame {
+    width: 100%;
+    height: 560px;
+    border: 1px solid var(--gridline);
+    border-radius: var(--border-radius);
+    background-color: #ffffff;
+}
+
+.score-ok {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+@media (max-width: 900px) {
+    .score-pair {
+        grid-template-columns: 1fr;
+    }
+
+    .score-frame {
+        height: 420px;
+    }
+}

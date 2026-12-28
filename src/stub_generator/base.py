@@ -76,6 +76,9 @@ class BaseStubGenerator(ABC):
     def __init__(self, seed: int = DEFAULT_SEED):
         self.rng = random.Random(seed)
         self.reason_codes = load_reason_codes(self.retailer)
+        # The record each written PDF was made from, by file name. Field scoring
+        # reads this as the correct answer.
+        self.truth: dict[str, RemittanceStub] = {}
 
     @abstractmethod
     def render_pdf(self, pdf: FPDF, stub: RemittanceStub) -> None:
@@ -125,6 +128,7 @@ class BaseStubGenerator(ABC):
         pdf.add_page()
         self.render_pdf(pdf, stub)
         pdf.output(str(output_path))
+        self.truth[Path(output_path).name] = stub
         return output_path
 
     def generate(self, output_dir: Path) -> list[Path]:

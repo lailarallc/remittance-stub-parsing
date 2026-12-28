@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from app.routes import demo, report, review, tour
+from app.routes import demo, report, review, scoring, tour
 
 APP_DIR = Path(__file__).parent
 
@@ -50,6 +50,7 @@ app.include_router(demo.router)
 app.include_router(tour.router)
 app.include_router(review.router)
 app.include_router(report.router)
+app.include_router(scoring.router)
 
 
 @app.get("/health")

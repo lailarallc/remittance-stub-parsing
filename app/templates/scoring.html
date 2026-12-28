@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Field Scoring{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <p class="score-flag">Counted</p>
+    <h1 class="hero-title">{{ s.missed }} of {{ s.total }} fields did not match the correct answer. The parser misread {% if misread == 0 %}none{% else %}{{ misread }}{% endif %} of them.</h1>
+    <p class="hero-body">
+        I checked every field the parser returned from the {{ s.stubs }} sample stubs against the record each stub was made from.
+        {{ s.correct }} fields matched. Of the {{ s.missed }} that did not, {{ s.blank }} came back empty and {{ s.wrong }} came back holding a different value.
+        {% if misread == 0 %}Every miss traces to the stub itself: {{ not_printed }} values are not printed on it and {{ cut_short }} are printed cut short.{% endif %}
+    </p>
+    <p class="hero-body">
+        Open the stub in the section below and check any line against the table beside it.
+        The stubs and the company on them, Cinderhaven, are invented, and the figures are a synthetic dataset.
+    </p>
+</section>
+
+<section class="score-section">
+    <h2 class="section-title">Every Field, by Stub Layout</h2>
+    <p class="score-note">Each cell is fields matched out of fields checked. A dark cell matched none.</p>
+    <div class="report-table-wrap">
+        <table class="report-table score-grid">
+            <thead>
+                <tr>
+                    <th scope="col">Field</th>
+                    {% for fmt in s.formats %}<th scope="col">{{ fmt }}</th>{% endfor %}
+                    <th scope="col">All layouts</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in s.grid %}
+                <tr>
+                    <th scope="row">{{ row.field }}</th>
+                    {% for cell in row.cells %}
+                    <td class="score-cell score-{{ cell.state }}" data-label="{{ cell.fmt }}">{{ cell.right }} of {{ cell.of }}</td>
+                    {% endfor %}
+                    <td class="score-cell" data-label="All layouts">{{ row.right }} of {{ row.of }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="score-section">
+    <h2 class="section-title">What Failed, and Why</h2>
+    <p class="score-note">Ranked by how many fields each one touches. There are {{ failures | length }} kinds of miss. A wrong value is worse than an empty one, because it looks finished.</p>
+    <ol class="failure-list">
+        {% for f in failures %}
+        <li class="failure-item{% if f.outcome == 'wrong' %} failure-wrong{% endif %}">
+            <p class="failure-head"><strong>{{ f.count }}</strong> · {{ f.field }} · {% if f.everywhere %}Every layout{% else %}{{ f.formats | join(", ") }}{% endif %}</p>
+            <p class="failure-kind">{% if f.outcome == 'wrong' %}Holds a different value{% else %}Came back empty{% endif %}</p>
+            <p>{{ f.happened }}</p>
+            <p class="failure-example">Correct: <code>{{ f.example.expected }}</code>. Parser returned: {% if f.example.got %}<code>{{ f.example.got }}</code>{% else %}nothing{% endif %}.</p>
+            <p>{{ f.todo }}</p>
+        </li>
+        {% endfor %}
+    </ol>
+</section>
+
+<section class="score-section">
+    <h2 class="section-title">One Stub Beside Its Scored Lines</h2>
+    <p class="score-note">This is the first club retailer stub. Its first column is a reference number, not the invoice number.</p>
+    <div class="score-pair">
+        <iframe src="/stubs/pdf/{{ example_stub }}" class="score-frame" title="The sample club retailer stub"></iframe>
+        <div class="report-table-wrap">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Line</th>
+                        <th scope="col">Correct invoice number</th>
+                        <th scope="col">Parser returned</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Correct deduction date</th>
+                        <th scope="col">Parser returned</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in example_lines %}
+                    <tr>
+                        <td data-label="Line">{{ line.line }}</td>
+                        <td data-label="Correct invoice number">{{ line.invoice_number.expected }}</td>
+                        <td data-label="Parser returned" class="{% if line.invoice_number.outcome != CORRECT %}score-miss{% endif %}">{{ line.invoice_number.got or "Empty" }}</td>
+                        <td data-label="Amount">{{ line.amount.got }}{% if line.amount.outcome == CORRECT %} <span class="score-ok">matches</span>{% endif %}</td>
+                        <td data-label="Correct deduction date">{{ line.deduction_date.expected }}</td>
+                        <td data-label="Parser returned" class="{% if line.deduction_date.outcome != CORRECT %}score-miss{% endif %}">{{ line.deduction_date.got or "Empty" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="score-section">
+    <h2 class="section-title">How to Check These Figures</h2>
+    <p class="score-note">
+        Every number on this page is counted when the page loads, from the same {{ s.stubs }} stubs the Tour and Explore pages use.
+        A header field is scored once per stub and a line field once per deduction line.
+        A field matches only if it equals the correct value exactly.
+    </p>
+    <p class="score-note">Stuck on a document your own team keys by hand? Describe it in writing. I reply within one business day. <a href="https://lailarallc.com/contact">Write to me</a>.</p>
+</section>
+{% endblock %}

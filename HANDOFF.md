@@ -438,3 +438,22 @@ TBD). Ready for /clarify to scope the work.
 **Next:** Nothing open from this change.
 
 ---
+
+---
+
+## 2026-12-27 — Field scoring and failure report, from a Claude chat session
+
+**What changed:** New `/scoring` page and `src/scoring.py`. Every field the parser returns from the 15
+demo stubs is checked against the record the stub was made from. The stub generators now keep that
+record (`generate_stubs_with_truth`). "Scoring" is in the site nav.
+
+**Why:** Shawn picked the data and process hygiene builds from the 2027 plan's later list. The other
+parts of that group were already done on 2026-12-23.
+
+**State:** 239 tests pass, 2 skipped (11 new in `tests/test_scoring.py`). Counted figures: 190 of 850
+fields miss. 155 are empty (no stub prints a deduction date). 32 hold a different value (the club
+retailer stub prints a reference number, and the parser files it as the invoice number). 3 are cut
+short on the stub. None is a misread. The page was checked at 1440px and 375px in headless Chrome;
+the embedded PDF does not draw there, so nobody has seen it in a real browser.
+
+**Next:** Three owner calls, listed under "Out of scope" in PLAN.md.

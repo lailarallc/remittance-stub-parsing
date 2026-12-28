@@ -25,3 +25,19 @@ def generate_all_stubs(output_dir: Path) -> list[Path]:
         all_paths.extend(paths)
 
     return all_paths
+
+
+def generate_stubs_with_truth(output_dir: Path) -> dict[str, "RemittanceStub"]:
+    """Write the same seeded demo stubs and return the record each one was made
+    from, keyed by file name. Field scoring uses these as the correct answers."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    truth = {}
+    for generator in (
+        WalmartStubGenerator(),
+        CostcoStubGenerator(),
+        UnfiStubGenerator(),
+        KeheStubGenerator(),
+    ):
+        generator.generate(output_dir)
+        truth.update(generator.truth)
+    return truth

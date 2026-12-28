@@ -166,3 +166,14 @@ async def test_scoring_page_shows_the_reference_the_parser_kept(client):
 async def test_home_page_names_no_ai(client):
     text = (await client.get("/")).text
     assert not re.search(r"\bLLM\b|\bAI\b|language model|machine learning", text)
+
+
+@pytest.mark.asyncio
+async def test_home_page_headline_number_is_the_counted_line_total(client):
+    """The home page says 155 deduction lines. That is every line on the demo stubs."""
+    scores, _, _ = _scored()
+    lines = len({(s.stub, s.line) for s in scores if s.line is not None})
+    text = (await client.get("/")).text
+    assert f"{lines} Deduction Lines From Four Stub Layouts, Read Into One Table" in text
+    assert "dispute window" not in text
+    assert 'href="/scoring"' in text

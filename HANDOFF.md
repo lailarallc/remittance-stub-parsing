@@ -479,3 +479,21 @@ the embedded PDF does not draw there, so nobody has seen it in a real browser.
 `app/static/fonts/` and are no longer used.
 
 **Not done:** section bands (cream and light blue). The home page headline, see PLAN.md.
+
+---
+
+## 2026-12-27 — Home page headline, from a Claude chat session
+
+**What changed:** The home page opens "155 Deduction Lines From Four Stub Layouts, Read Into One Table",
+with the body Shawn approved, a link to the Scoring page, and the invented-data line. The third "How It
+Works" step no longer ends "before the dispute window closes".
+
+**One word changed from the approved text:** she approved "maps every reason code to a category". One demo
+stub carries a code the parser does not know, on purpose, so the page says "maps each reason code to a
+category, and it flags any code it does not know".
+
+**State:** 243 tests pass, 2 skipped. A test ties the 155 to the counted line total.
+
+**Open, owner call:** the Case Study report still measures deductions against a dispute window
+(`app/templates/report/sections/margin_math.html`, `what_this_means.html`). No stub prints a deduction
+date, so check which date that section counts from before trusting its split.

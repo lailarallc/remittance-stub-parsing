@@ -4,15 +4,16 @@
 
 {% block content %}
 <section class="hero">
-    <h1 class="hero-title">Catch every retailer deduction before the dispute window closes.</h1>
+    <h1 class="hero-title">155 Deduction Lines From Four Stub Layouts, Read Into One Table</h1>
     <p class="hero-body">
-        Every deduction a retailer takes arrives buried in a PDF, a different format
-        for every trading partner, each one requiring manual keying before anyone can
-        ask whether the number is right. By the time the spreadsheet catches up, the
-        dispute window has closed and the money is gone. This tool reads remittance stubs in four
-        different trading-partner layouts, validates every deduction to the
-        penny, and flags what needs to be disputed before the calendar makes the
-        decision for you.
+        I built a parser that reads remittance stubs in four trading-partner layouts and
+        puts every deduction line in one table. It checks each stub's arithmetic to the
+        penny and maps each reason code to a category, and it flags any code it does not know.
+    </p>
+    <p class="hero-body">
+        Open the <a href="/scoring">Scoring page</a> to see every field checked against the
+        correct answer, including the fields that came back empty. The stubs and the company
+        on them, Cinderhaven, are invented, and the figures are a synthetic dataset.
     </p>
     <div class="hero-actions">
         <a href="/tour" class="btn btn-primary">Start Guided Tour</a>
@@ -84,7 +85,7 @@
             <p class="step-desc">
                 Validated stubs feed a SQLite ledger. Each deduction is
                 matched against invoice and AR records to surface
-                unrecovered amounts before the dispute window closes.
+                unrecovered amounts.
             </p>
         </div>
     </div>

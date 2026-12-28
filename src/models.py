@@ -136,6 +136,11 @@ class ReconciliationResult(BaseModel):
     match_status: ReconciliationMatch
     matched_amount: Decimal = Decimal("0")
     unmatched_amount: Decimal = Decimal("0")
+    # Deductions on lines that print no invoice number. They can be neither
+    # matched nor called unmatched, so they are in neither amount above.
+    unchecked_amount: Decimal = Decimal("0")
+    unchecked_lines: int = 0
+    unmatched_lines: int = 0
     dispute_window_days_remaining: Optional[int] = None
     details: list[str] = []
 

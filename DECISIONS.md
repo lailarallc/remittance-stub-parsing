@@ -19,6 +19,12 @@ Each entry:
 
 ## Architecture & Pipeline
 
+### 2026-12-28 — The Case Study's ledger section is rebuilt on a full ledger with planted differences
+- **Decision:** Build the demo ledger from the seeded stubs with `scripts/build_reference_ledger.py`: one entry per invoice, 14 planted differences (9 over-deducted, 5 not on file), answer key in `data/planted_differences.json`. A line with no invoice number is "cannot be checked", in neither the supported nor the unsupported amount. Demo stubs are paid in the 180 days ending 2026-01-31, and the demo reconciles as of that date. The page says the window is counted from the stub's payment date.
+- **Why:** The old ledger held 18 invoices against 155 lines, so $207,338.44 counted as recoverable only because the ledger was small. The within and past split was an accident of random dates against a report date six months after the data ended. No stub prints a deduction date, and the page said the window ran from one.
+- **Scope:** `src/ledger/reconciliation.py`, `app/routes/report.py`, `client_mode.py`, `src/stub_generator/base.py` (dates only: the seeded stream is consumed exactly as before, so amounts and invoice numbers did not move), `engagement.demo.yml`, the two report sections. Locked figures: $149,288.34 supported, $7,016.42 not supported on 14 lines, $51,530.30 on 32 lines cannot be checked; $1,765.11 on stubs under 90 days old, $5,251.31 on older stubs.
+- **Do not:** Read `data/planted_differences.json` from `src/`, `app/` or `client_mode.py` (tested). Edit the ledger by hand; rerun the script. Call an unsupported amount "recoverable" or "owed" in page copy.
+
 ### 2026-12-16 — The review queue's shared cache holds extractions only, never visitor edits
 - **Why:** `_processed_stubs` is module-level and shared by every visitor. Revalidate wrote each edit back into it, so one visitor balancing a broken stub removed it from everyone's queue and their typed values showed on other visitors' pages until a restart. Decided by the agent under the fork policy (reversible, recorded for owner review): an edit now lasts for that response only; reloading the page shows the original extraction.
 - **Scope:** app/routes/review.py. Writers of `_processed_stubs`: `_ensure_processed` only.

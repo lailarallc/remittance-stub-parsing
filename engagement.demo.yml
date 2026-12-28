@@ -10,7 +10,7 @@ engagement:
 # dispute-window math measures against (2025 deductions -> days remaining to dispute as
 # of this date). Split from one conflated as_of_date (0.d). Never today's live clock.
 data_as_of: "2026-01-31"
-report_date: "2026-07-30"
+report_date: "2026-01-31"
 prepared_by: "Lailara LLC"
 demo: true
 basis:

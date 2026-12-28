@@ -1,0 +1,131 @@
+{
+  "_comment": "Answer key for the demo ledger. The reconciliation never reads this file.",
+  "planted": [
+    {
+      "stub": "distributor_a_stub_02.pdf",
+      "line": 1,
+      "invoice_number": "UNF-496922",
+      "kind": "over_deducted",
+      "deducted": "3408.06",
+      "supported": "2794.61",
+      "not_supported": "613.45"
+    },
+    {
+      "stub": "distributor_a_stub_03.pdf",
+      "line": 1,
+      "invoice_number": "UNF-440035",
+      "kind": "over_deducted",
+      "deducted": "831.08",
+      "supported": "515.27",
+      "not_supported": "315.81"
+    },
+    {
+      "stub": "distributor_a_stub_multipage.pdf",
+      "line": 6,
+      "invoice_number": "UNF-898975",
+      "kind": "not_on_file",
+      "deducted": "1944.62",
+      "supported": "0.00",
+      "not_supported": "1944.62"
+    },
+    {
+      "stub": "distributor_a_stub_multipage.pdf",
+      "line": 13,
+      "invoice_number": "UNF-609597",
+      "kind": "not_on_file",
+      "deducted": "198.74",
+      "supported": "0.00",
+      "not_supported": "198.74"
+    },
+    {
+      "stub": "distributor_a_stub_multipage.pdf",
+      "line": 25,
+      "invoice_number": "UNF-238739",
+      "kind": "over_deducted",
+      "deducted": "452.05",
+      "supported": "393.28",
+      "not_supported": "58.77"
+    },
+    {
+      "stub": "distributor_a_stub_multipage.pdf",
+      "line": 30,
+      "invoice_number": "UNF-455784",
+      "kind": "not_on_file",
+      "deducted": "823.16",
+      "supported": "0.00",
+      "not_supported": "823.16"
+    },
+    {
+      "stub": "distributor_a_stub_multipage.pdf",
+      "line": 52,
+      "invoice_number": "UNF-630458",
+      "kind": "over_deducted",
+      "deducted": "1089.14",
+      "supported": "751.51",
+      "not_supported": "337.63"
+    },
+    {
+      "stub": "distributor_b_stub_02.pdf",
+      "line": 6,
+      "invoice_number": "KH-974628",
+      "kind": "over_deducted",
+      "deducted": "1630.66",
+      "supported": "1353.45",
+      "not_supported": "277.21"
+    },
+    {
+      "stub": "mass_retailer_stub_01.pdf",
+      "line": 1,
+      "invoice_number": "WM-388389",
+      "kind": "not_on_file",
+      "deducted": "165.54",
+      "supported": "0.00",
+      "not_supported": "165.54"
+    },
+    {
+      "stub": "mass_retailer_stub_01.pdf",
+      "line": 3,
+      "invoice_number": "WM-542417",
+      "kind": "over_deducted",
+      "deducted": "377.33",
+      "supported": "264.13",
+      "not_supported": "113.20"
+    },
+    {
+      "stub": "mass_retailer_stub_01.pdf",
+      "line": 5,
+      "invoice_number": "WM-850800",
+      "kind": "over_deducted",
+      "deducted": "1999.46",
+      "supported": "1239.67",
+      "not_supported": "759.79"
+    },
+    {
+      "stub": "mass_retailer_stub_02.pdf",
+      "line": 1,
+      "invoice_number": "WM-988662",
+      "kind": "not_on_file",
+      "deducted": "410.77",
+      "supported": "0.00",
+      "not_supported": "410.77"
+    },
+    {
+      "stub": "mass_retailer_stub_03.pdf",
+      "line": 3,
+      "invoice_number": "WM-498591",
+      "kind": "over_deducted",
+      "deducted": "3043.37",
+      "supported": "2465.13",
+      "not_supported": "578.24"
+    },
+    {
+      "stub": "mass_retailer_stub_broken_arithmetic.pdf",
+      "line": 1,
+      "invoice_number": "WM-356702",
+      "kind": "over_deducted",
+      "deducted": "1906.76",
+      "supported": "1487.27",
+      "not_supported": "419.49"
+    }
+  ]
+}

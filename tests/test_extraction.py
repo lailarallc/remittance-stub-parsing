@@ -93,25 +93,25 @@ class TestExtractHeader:
     def test_extracts_walmart_header(self):
         stub = extract_stub(STUBS_DIR / "mass_retailer_stub_01.pdf")
         assert stub.check_number == "55176955"
-        assert stub.payment_date == date(2024, 6, 13)
+        assert stub.payment_date == date(2025, 11, 17)
         assert stub.payer_name == "National Mass Retailer"
 
     def test_extracts_costco_header(self):
         stub = extract_stub(STUBS_DIR / "club_retailer_stub_01.pdf")
         assert stub.check_number == "55176955"
-        assert stub.payment_date == date(2024, 6, 13)
+        assert stub.payment_date == date(2025, 11, 17)
         assert stub.payer_name == "Club Retailer"
 
     def test_extracts_unfi_header(self):
         stub = extract_stub(STUBS_DIR / "distributor_a_stub_01.pdf")
         assert stub.check_number == "55176955"
-        assert stub.payment_date == date(2024, 6, 13)
+        assert stub.payment_date == date(2025, 11, 17)
         assert stub.payer_name == "Distributor A"
 
     def test_extracts_kehe_header(self):
         stub = extract_stub(STUBS_DIR / "distributor_b_stub_01.pdf")
         assert stub.check_number == "55176955"
-        assert stub.payment_date == date(2024, 6, 13)
+        assert stub.payment_date == date(2025, 11, 17)
         assert stub.payer_name == "Distributor B"
 
 

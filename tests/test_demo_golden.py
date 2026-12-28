@@ -52,11 +52,18 @@ def test_deduction_count_and_amount(demo_report):
 def test_recoverable_total_and_foots(demo_report):
     # The headline recoverable figure, and the invariant the audit cared about:
     # the two dispute-window buckets always foot to the stated total.
-    assert demo_report["recoverable_total"] == Decimal("207338.44")
-    assert demo_report["within_window"] == Decimal("26173.80")
-    assert demo_report["past_window"] == Decimal("181164.64")
+    assert demo_report["recoverable_total"] == Decimal("7016.42")
+    assert demo_report["within_window"] == Decimal("1765.11")
+    assert demo_report["past_window"] == Decimal("5251.31")
     assert (demo_report["within_window"] + demo_report["past_window"]
             == demo_report["recoverable_total"])
+    # Every deducted dollar is in exactly one of three piles.
+    assert demo_report["supported_total"] == Decimal("149288.34")
+    assert demo_report["unchecked_total"] == Decimal("51530.30")
+    assert demo_report["unchecked_lines"] == 32
+    assert demo_report["unsupported_lines"] == 14
+    assert (demo_report["supported_total"] + demo_report["recoverable_total"]
+            + demo_report["unchecked_total"] == demo_report["total_deduction_amount"])
 
 
 def test_validation_counts(demo_report):

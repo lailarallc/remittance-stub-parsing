@@ -9,6 +9,14 @@ For things that didn't work, see FAILURES.md.
 
 ---
 
+## 2026-12-28 — Case Study ledger section rebuilt (branch recovery-rebuild, Claude chat)
+
+- Owner asked for the proper rebuild of the Recovery Potential section. Now "What the Ledger Does Not Support". See DECISIONS 2026-12-28.
+- Closing section is now "What This Example Shows", counted figures only. The unsourced lines (stubs a month, setup weeks) are gone.
+- Duplicate tab-icon link tags removed from `base.html`.
+- Tests: 248 pass, 2 skipped here. `tests/test_client_mode.py` could not run here (private package); CI runs it.
+- Not done: section bands in the 2027 look; the other Case Study sections were not re-read.
+
 ## 2026-12-16 — /improve due batch: improvement pass (branch claude/improve-2026-12-16)
 
 **Started from:** Last HANDOFF entry was 2026-06-25; since then client mode (PR #1), CI gates, role labels, mobile fixes and the WeasyPrint 70 port landed on main (PRs #2–#10) without HANDOFF entries. Audit-only of 2026-09-23 listed the open concerns.

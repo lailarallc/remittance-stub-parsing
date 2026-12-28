@@ -219,16 +219,29 @@ def _process_stubs(filenames: list[str]) -> dict:
         reverse=True,
     )
 
-    # Compute recovery potential
+    # What the ledger supports, what it does not, and what cannot be checked.
+    # The unsupported dollars are then split by the age of the stub they sit on,
+    # counted from the stub's payment date: no stub prints a deduction date.
     within_window = Decimal("0")
     past_window = Decimal("0")
+    supported_total = Decimal("0")
+    unchecked_total = Decimal("0")
+    unchecked_lines = 0
+    unsupported_lines = 0
+    past_lines = 0
     for sd in stubs_data:
         recon = sd["reconciliation"]
+        supported_total += recon.matched_amount
+        unchecked_total += recon.unchecked_amount
+        unchecked_lines += recon.unchecked_lines
+        unsupported_lines += recon.unmatched_lines
+        sd["days_since_payment"] = (as_of - sd["stub"].payment_date).days
         if recon.dispute_window_days_remaining is not None:
             if recon.dispute_window_days_remaining > 0:
                 within_window += recon.unmatched_amount
             else:
                 past_window += recon.unmatched_amount
+                past_lines += recon.unmatched_lines
         else:
             # No date info — assume within window
             within_window += recon.unmatched_amount
@@ -236,8 +249,8 @@ def _process_stubs(filenames: list[str]) -> dict:
     # Total deduction count
     total_deduction_count = len(all_deductions)
 
-    # Recoverable (unreconciled) total: the two dispute-window buckets by
-    # construction. The closing section is driven off this so its parts always
+    # Not-supported total: the two window buckets by construction. The key keeps
+    # its old name, recoverable_total; it means "not supported by the ledger". The closing section is driven off this so its parts always
     # foot against the stated total (within_window + past_window == this).
     recoverable_total = within_window + past_window
 
@@ -257,6 +270,13 @@ def _process_stubs(filenames: list[str]) -> dict:
         "within_window": within_window,
         "past_window": past_window,
         "recoverable_total": recoverable_total,
+        "supported_total": supported_total,
+        "unchecked_total": unchecked_total,
+        "unchecked_lines": unchecked_lines,
+        "unsupported_lines": unsupported_lines,
+        "past_lines": past_lines,
+        "checked_lines": len(all_deductions) - unchecked_lines,
+        "as_of_label": f"{as_of.strftime('%B')} {as_of.day}, {as_of.year}",
         "dispute_window_days": dispute_window,
         "annual_trade_spend": ANNUAL_TRADE_SPEND,
         "total_chargebacks": TOTAL_CHARGEBACKS,

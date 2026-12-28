@@ -71,11 +71,11 @@ def test_clean_run_parity_with_golden(demo_stub_dir, tmp_path):
     result = client_mode.run(cfg, str(demo_stub_dir), out)
     assert result["status"] == "ok"
     assert result["stub_count"] == 15
-    assert Decimal(result["recoverable"]) == Decimal("207338.44")   # == demo golden
+    assert Decimal(result["recoverable"]) == Decimal("7016.42")   # == demo golden total; this config reconciles six months later, so all of it is past-window
 
     s = json.load(open(result["summary_json"], encoding="utf-8"))
-    assert s["within_window"] == "26173.80"
-    assert s["past_window"] == "181164.64"
+    assert s["within_window"] == "0"
+    assert s["past_window"] == "7016.42"
     assert s["format_count"] == 4
 
     html = open(result["report"], encoding="utf-8").read()
@@ -97,9 +97,9 @@ def test_as_of_date_only_config_still_renders_identically(demo_stub_dir, tmp_pat
     result = client_mode.run(_cfg(tmp_path, text), str(demo_stub_dir), str(tmp_path / "out-bc"))
     assert result["status"] == "ok"
     s = json.load(open(result["summary_json"], encoding="utf-8"))
-    assert s["within_window"] == "26173.80"            # identical to the split config
-    assert s["past_window"] == "181164.64"
-    assert Decimal(result["recoverable"]) == Decimal("207338.44")
+    assert s["within_window"] == "0"            # identical to the split config
+    assert s["past_window"] == "7016.42"
+    assert Decimal(result["recoverable"]) == Decimal("7016.42")
     html = open(result["report"], encoding="utf-8").read()
     assert "2026-07-30" in html                        # the single date still renders
 
@@ -128,7 +128,7 @@ def test_dispute_window_split_tracks_config_end_to_end(demo_stub_dir, tmp_path):
     90. (The caption test above only proves the label; a caption-only check
     passed while the split silently used 90 — the defect this closes.)
 
-    At the demo's 90-day window, $181,164.64 sits past-window; at a 10-year
+    Reconciled as of 2026-07-30 at 90 days, all $7,016.42 sits past-window; at a 10-year
     window every deduction is within it, so past-window collapses to $0 and the
     whole recoverable is 'within'. recoverable_total is invariant — the window
     re-partitions the same dollars, it doesn't change what's recoverable. If
@@ -136,10 +136,10 @@ def test_dispute_window_split_tracks_config_end_to_end(demo_stub_dir, tmp_path):
     text = _DEMO_CONFIG.replace("dispute_window_days: 90", "dispute_window_days: 3650")
     result = client_mode.run(_cfg(tmp_path, text), str(demo_stub_dir), str(tmp_path / "out"))
     assert result["status"] == "ok"
-    assert Decimal(result["recoverable"]) == Decimal("207338.44")   # invariant total
+    assert Decimal(result["recoverable"]) == Decimal("7016.42")   # invariant total
     s = json.load(open(result["summary_json"], encoding="utf-8"))
-    assert s["past_window"] == "0"              # 90-day golden had 181164.64 past-window
-    assert s["within_window"] == "207338.44"    # a 10-year window makes it all disputable
+    assert s["past_window"] == "0"              # at 90 days all 7016.42 was past-window
+    assert s["within_window"] == "7016.42"    # a 10-year window makes it all disputable
 
 
 def test_unrecognized_pdf_blocks(tmp_path):

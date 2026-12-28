@@ -40,7 +40,7 @@ async def test_report_show_all_includes_all_sections(client):
     assert "The PDF Pile" in response.text
     assert "The Unified Ledger" in response.text
     assert "The Validation Loop" in response.text
-    assert "Recovery Potential" in response.text
+    assert "What the Ledger Does Not Support" in response.text
 
 
 @pytest.mark.asyncio
@@ -69,8 +69,8 @@ async def test_report_show_all_includes_validation_summary(client):
 async def test_report_show_all_includes_recovery_calculation(client):
     response = await client.get("/report?show_all=true")
     assert response.status_code == 200
-    assert "dispute window" in response.text.lower()
-    assert "Recovery Potential" in response.text
+    assert "counted from the payment date" in " ".join(response.text.lower().split())
+    assert "What the Ledger Does Not Support" in response.text
 
 
 @pytest.mark.asyncio

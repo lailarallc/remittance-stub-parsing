@@ -221,6 +221,8 @@ def run(config_path: str, input_path: str, out_dir: str, *, final: bool = False)
     total_deductions = Decimal("0")
     within_window = Decimal("0")
     past_window = Decimal("0")
+    unchecked = Decimal("0")
+    unchecked_lines = 0
     by_format = defaultdict(lambda: {"stubs": 0, "deductions": 0, "amount": Decimal("0")})
     by_category = defaultdict(lambda: Decimal("0"))
     stub_count = 0
@@ -231,6 +233,8 @@ def run(config_path: str, input_path: str, out_dir: str, *, final: bool = False)
         recon = reconcile_stub(stub, ledger, dispute_window_days=dispute_window,
                                stub_id=pdf.name, as_of_date=as_of)
         stub_count += 1
+        unchecked += recon.unchecked_amount
+        unchecked_lines += recon.unchecked_lines
         fmt = retailer_display_name(stub.retailer)
         by_format[fmt]["stubs"] += 1
         reason_codes = plugin.reason_codes
@@ -258,6 +262,8 @@ def run(config_path: str, input_path: str, out_dir: str, *, final: bool = False)
         "recoverable_total": str(recoverable),
         "within_window": str(within_window),
         "past_window": str(past_window),
+        "unchecked_total": str(unchecked),
+        "unchecked_lines": unchecked_lines,
         "by_format": {k: {**v, "amount": str(v["amount"])} for k, v in by_format.items()},
         "by_category": {k: str(v) for k, v in by_category.items()},
         # Preflight warnings the run proceeded past, printed on the report so a
@@ -311,9 +317,11 @@ def _summary_html(config, s, provenance: Provenance, *, draft: bool) -> str:
   </div>
 </header>
 <section class=ll-banner>
-  <div class=ll-score>{_fmt(s['recoverable_total'])} recoverable</div>
+  <div class=ll-score>{_fmt(s['recoverable_total'])} not supported by the ledger</div>
   <div>{_fmt(s['within_window'])} within window · {_fmt(s['past_window'])} past window
        · {s['stub_count']} stubs across {s['format_count']} formats</div>
+  <div>{_fmt(s['unchecked_total'])} on {s['unchecked_lines']} lines cannot be checked:
+       the stub prints no invoice number. Windows are counted from each stub's payment date.</div>
 </section>
 <section class=ll-section>
   <h2 class=ll-h2>By format</h2>

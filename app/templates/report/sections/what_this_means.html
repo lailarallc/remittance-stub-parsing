@@ -1,50 +1,36 @@
-{# Section 5: What This Means — closing argument #}
+{# Section 5: what the example shows, in counted figures only #}
 <section class="report-section">
-    <h2 class="section-title">What This Means for a $25M Brand</h2>
+    <h2 class="section-title">What This Example Shows</h2>
 
     <p class="report-body">
-        A specialty food company running four retail channels and two distributors
-        generates roughly 50 to 80 remittance stubs a month. At 10 minutes per
-        stub, that is 8 to 13 hours of manual keying, work that typically falls
-        to a controller or AP lead who has other responsibilities, which is why
-        the spreadsheet runs three weeks behind.
+        Across {{ stub_count }} {{ "stub" if stub_count == 1 else "stubs" }},
+        {{ total_deduction_amount | format_currency }} was deducted. Each dollar lands in one
+        of three piles: {{ supported_total | format_currency }} the ledger supports,
+        {{ recoverable_total | format_currency }} it does not, and
+        {{ unchecked_total | format_currency }} that cannot be checked.
     </p>
 
     <p class="report-body">
-        Three weeks is half the dispute window. By the time a deduction is keyed,
-        categorized, and matched against the invoice, the remaining days are often
-        in single digits or already zero. The result is not a process problem. It
-        is a write-off schedule that runs on autopilot.
+        The third pile is the largest gap, and the parser did not cause it. One layout prints
+        no invoice number, so {{ unchecked_lines }} of {{ total_deduction_count }} lines have
+        nothing to match. The fix is a lookup from that payer's reference numbers to invoice
+        numbers.
     </p>
 
     <p class="report-body">
-        A configured parser eliminates the keying lag entirely. Stubs are
-        extracted, validated, and reconciled the day they arrive. Deductions that
-        do not balance or do not map to a known reason code route to a review
-        queue instead of sitting in a folder. The dispute window starts full
-        instead of half-spent.
+        Timing is the second finding. {{ past_lines }} of the {{ unsupported_lines }} unsupported
+        lines, {{ past_window | format_currency }}, sit on stubs paid {{ dispute_window_days }}
+        days ago or more. Under a {{ dispute_window_days }}-day window those are too old to raise.
+        The other {{ within_window | format_currency }} could still be raised.
     </p>
 
     <p class="report-body">
-        For Cinderhaven, the automated pipeline flagged
-        {{ recoverable_total | format_currency }} in unreconciled deductions
-        across {{ stub_count }} {{ "stub" if stub_count == 1 else "stubs" }}. Of
-        that, {{ past_window | format_currency }} had already passed the
-        {{ dispute_window_days }}-day dispute window: forfeit. Another
-        {{ within_window | format_currency }} remained inside the window but
-        narrowing. The deductions were there. The data to dispute them was
-        there. What was missing was the time between the PDF arriving and
-        someone reading it.
-    </p>
-
-    <p class="report-body">
-        Lailara sets up a parser against your actual retailer and distributor
-        formats in two to three weeks. The deliverable is a working pipeline
-        tuned to your stubs, a back-populated deduction ledger, and a standing
-        flag list of what to dispute before it expires.
+        If your remittance stubs raise the same questions, describe it in writing.
+        I reply within one business day.
+        <a href="https://lailarallc.com/contact">Write to me</a>.
     </p>
 
     <p class="report-footnote">
-        The alternative is the spreadsheet. It will always be behind.
+        Counted. Cinderhaven is an invented company, and the stubs and ledger are a synthetic dataset.
     </p>
 </section>

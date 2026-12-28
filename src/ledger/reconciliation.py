@@ -58,10 +58,23 @@ def reconcile_stub(
     details: list[str] = []
     min_days_remaining: int | None = None
 
+    unchecked_amount = Decimal("0")
+    unchecked_lines = 0
+    unmatched_lines = 0
+
     for deduction in stub.deductions:
         invoice_key = deduction.invoice_number
 
-        if invoice_key in reference_invoices:
+        if not invoice_key:
+            # The stub prints no invoice number for this line, so there is
+            # nothing to look up. It is not evidence either way.
+            unchecked_amount += deduction.amount
+            unchecked_lines += 1
+            details.append(
+                f"NOT CHECKED: {deduction.reference_number or 'no reference'} — "
+                f"${deduction.amount} has no invoice number on the stub"
+            )
+        elif invoice_key in reference_invoices:
             ref = reference_invoices[invoice_key]
             ref_amount = Decimal(str(ref["amount"]))
 
@@ -80,12 +93,15 @@ def reconcile_stub(
                 matched_amount += min(deduction.amount, ref_amount)
                 unmatched_portion = max(Decimal("0"), deduction.amount - ref_amount)
                 unmatched_amount += unmatched_portion
+                if unmatched_portion > 0:
+                    unmatched_lines += 1
                 details.append(
                     f"PARTIAL: {invoice_key} — deduction ${deduction.amount} "
                     f"vs reference ${ref_amount} (unmatched ${unmatched_portion})"
                 )
         else:
             unmatched_amount += deduction.amount
+            unmatched_lines += 1
             details.append(
                 f"UNMATCHED: {invoice_key} — ${deduction.amount} "
                 f"has no reference invoice"
@@ -119,6 +135,9 @@ def reconcile_stub(
         match_status=match_status,
         matched_amount=matched_amount,
         unmatched_amount=unmatched_amount,
+        unchecked_amount=unchecked_amount,
+        unchecked_lines=unchecked_lines,
+        unmatched_lines=unmatched_lines,
         dispute_window_days_remaining=min_days_remaining,
         details=details,
     )

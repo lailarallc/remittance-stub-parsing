@@ -1,121 +1,95 @@
-{# Section 4: Recovery Potential — margin math and forfeit risk #}
+{# Section 4: what the ledger supports, what it does not, and what cannot be checked #}
 <section class="report-section">
-    <h2 class="section-title">Recovery Potential</h2>
+    <h2 class="section-title">What the Ledger Does Not Support</h2>
 
     <p class="report-body">
-        Reconciliation matches each deduction's invoice number against
-        Cinderhaven's accounts-receivable ledger. Unmatched deductions (those
-        with no corresponding invoice or a partial amount mismatch) represent
-        recoverable dollars, but only if disputed before the {{ dispute_window_days }}-day
-        window closes.
+        {{ recoverable_total | format_currency }} of the {{ total_deduction_amount | format_currency }}
+        these stubs deducted is not supported by Cinderhaven's own ledger. It sits on
+        {{ unsupported_lines }} of the {{ checked_lines }} lines that print an invoice number.
+    </p>
+
+    <p class="report-body">
+        I matched each of those lines to the ledger entry for its invoice. A line is supported
+        up to the amount the ledger holds for that invoice. Anything above that amount is not
+        supported, and neither is a line whose invoice the ledger does not hold. That is a reason
+        to ask the retailer for backup. It is not proof that money is owed.
+    </p>
+
+    <div class="report-stat-row">
+        <div class="report-stat-card">
+            <span class="report-stat-number">{{ supported_total | format_currency }}</span>
+            <span class="report-stat-label">Supported by the ledger</span>
+        </div>
+        <div class="report-stat-card report-stat-recovery">
+            <span class="report-stat-number">{{ recoverable_total | format_currency }}</span>
+            <span class="report-stat-label">Not supported, on {{ unsupported_lines }} {{ "line" if unsupported_lines == 1 else "lines" }}</span>
+        </div>
+        <div class="report-stat-card">
+            <span class="report-stat-number">{{ unchecked_total | format_currency }}</span>
+            <span class="report-stat-label">Cannot be checked, on {{ unchecked_lines }} {{ "line" if unchecked_lines == 1 else "lines" }}</span>
+        </div>
+    </div>
+
+    {% if unchecked_lines %}
+    <p class="report-body">
+        The {{ unchecked_lines }} lines that cannot be checked are on the club retailer stubs.
+        That layout prints the payer's reference number and no invoice number, so there is
+        nothing to look up. Until each reference is tied to an invoice, those deductions are
+        neither supported nor unsupported.
+    </p>
+    {% endif %}
+
+    <h3 class="report-subsection-title">How Old the Unsupported Deductions Are</h3>
+
+    <p class="report-body">
+        No stub prints a deduction date. Age is counted from the payment date printed on each
+        stub, as of {{ as_of_label }}. This example uses a {{ dispute_window_days }}-day window.
+        A retailer's own window may be a different length and may start on a different date.
     </p>
 
     <div class="report-stat-row">
         <div class="report-stat-card report-stat-recovery">
             <span class="report-stat-number">{{ within_window | format_currency }}</span>
-            <span class="report-stat-label">Within the {{ dispute_window_days }}-day dispute window</span>
+            <span class="report-stat-label">On stubs paid within {{ dispute_window_days }} days</span>
         </div>
         <div class="report-stat-card report-stat-forfeit">
             <span class="report-stat-number">{{ past_window | format_currency }}</span>
-            <span class="report-stat-label">Past the dispute window (forfeit risk)</span>
+            <span class="report-stat-label">On stubs paid {{ dispute_window_days }} days ago or more</span>
         </div>
     </div>
 
-    {% if within_window > 0 %}
-    <div class="report-recovery-box">
-        <p class="report-recovery-text">
-            {{ within_window | format_currency }} in unreconciled deductions
-            remain inside the {{ dispute_window_days }}-day dispute window. Every week of delay
-            narrows the recovery margin.
-        </p>
-    </div>
-    {% endif %}
-
-    {% if past_window > 0 %}
-    <div class="report-forfeit-box">
-        <p class="report-forfeit-text">
-            {{ past_window | format_currency }} in deductions have passed the
-            {{ dispute_window_days }}-day dispute window. Without automated extraction, these
-            dollars expired before anyone reconciled them.
-        </p>
-    </div>
-    {% endif %}
-
-    {# Reconciliation summary table #}
     <div class="report-table-wrap">
     <table class="report-table" role="table">
         <thead role="rowgroup">
             <tr role="row">
                 <th role="columnheader">Stub</th>
-                <th role="columnheader">Retailer</th>
-                <th role="columnheader">Match Status</th>
-                <th role="columnheader" class="col-amount">Matched</th>
-                <th role="columnheader" class="col-amount">Unmatched</th>
-                <th role="columnheader">Days Remaining</th>
+                <th role="columnheader">Layout</th>
+                <th role="columnheader">Paid</th>
+                <th role="columnheader">Days Since Payment</th>
+                <th role="columnheader" class="col-amount">Supported</th>
+                <th role="columnheader" class="col-amount">Not Supported</th>
+                <th role="columnheader" class="col-amount">Cannot Be Checked</th>
             </tr>
         </thead>
         <tbody role="rowgroup">
             {% for sd in stubs_data %}
             <tr role="row">
                 <td role="cell"><code class="report-code">{{ sd.filename }}</code></td>
-                <td role="cell" data-label="Retailer">{{ sd.stub.retailer.display_name }}</td>
-                <td role="cell" data-label="Match Status">
-                    {% if sd.reconciliation.match_status.value == "matched" %}
-                    <span class="report-badge report-badge-pass">MATCHED</span>
-                    {% elif sd.reconciliation.match_status.value == "partial" %}
-                    <span class="report-badge report-badge-warn">PARTIAL</span>
-                    {% else %}
-                    <span class="report-badge report-badge-fail">UNMATCHED</span>
-                    {% endif %}
-                </td>
-                <td role="cell" data-label="Matched" class="col-amount">{{ sd.reconciliation.matched_amount | format_currency }}</td>
-                <td role="cell" data-label="Unmatched" class="col-amount">{{ sd.reconciliation.unmatched_amount | format_currency }}</td>
-                <td role="cell" data-label="Days Remaining">
-                    {% if sd.reconciliation.dispute_window_days_remaining is not none %}
-                    {{ sd.reconciliation.dispute_window_days_remaining }} {{ "day" if sd.reconciliation.dispute_window_days_remaining == 1 else "days" }}
-                    {% else %}
-                    n/a
-                    {% endif %}
-                </td>
+                <td role="cell" data-label="Layout">{{ sd.stub.retailer.display_name }}</td>
+                <td role="cell" data-label="Paid">{{ sd.stub.payment_date.isoformat() }}</td>
+                <td role="cell" data-label="Days Since Payment">{{ sd.days_since_payment }}</td>
+                <td role="cell" data-label="Supported" class="col-amount">{{ sd.reconciliation.matched_amount | format_currency }}</td>
+                <td role="cell" data-label="Not Supported" class="col-amount">{{ sd.reconciliation.unmatched_amount | format_currency }}</td>
+                <td role="cell" data-label="Cannot Be Checked" class="col-amount">{{ sd.reconciliation.unchecked_amount | format_currency }}</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
     </div>
 
-    <h3 class="report-subsection-title">Labor Estimate</h3>
-
-    <p class="report-body">
-        Manual keying of a single remittance stub (opening the PDF, reading
-        each line item, typing invoice numbers and amounts into a spreadsheet,
-        checking arithmetic) takes an experienced analyst 8 to 15 minutes per
-        stub. At {{ stub_count }} {{ "stub" if stub_count == 1 else "stubs" }}, that is {{ stub_count * 10 }} to
-        {{ stub_count * 15 }} minutes of manual work. The automated pipeline
-        processes the same set in under {{ stub_count }} {{ "second" if stub_count == 1 else "seconds" }}.
-    </p>
-
-    <div class="report-stat-row">
-        <div class="report-stat-card">
-            <span class="report-stat-number">{{ stub_count * 10 }}-{{ stub_count * 15 }} min</span>
-            <span class="report-stat-label">Manual keying estimate</span>
-        </div>
-        <div class="report-stat-card">
-            <span class="report-stat-number">&lt; {{ stub_count }} sec</span>
-            <span class="report-stat-label">Automated extraction</span>
-        </div>
-    </div>
-
-    <p class="report-body">
-        The cost is not the keying time. It is the delay. Every day a deduction
-        sits unreconciled is a day closer to the dispute window closing. Manual
-        processes create a bottleneck that turns recoverable dollars into
-        write-offs.
-    </p>
-
     <p class="report-footnote">
-        Reconciliation against Cinderhaven reference invoices
-        (data/cinderhaven_reference.json). Dispute window: {{ dispute_window_days }} days
-        from deduction date. Labor estimates based on industry benchmarks for
-        manual remittance keying.
+        Counted. Cinderhaven is an invented company, and its ledger is a synthetic file
+        (data/cinderhaven_reference.json) built with planted differences for this section to
+        find. A test in the repository checks that it finds every one and nothing else.
     </p>
 </section>

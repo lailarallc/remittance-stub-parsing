@@ -52,17 +52,40 @@ def random_check_number(rng: random.Random) -> str:
     return str(rng.randint(10000000, 99999999))
 
 
+# The demo stubs are paid over the 180 days that end with the Cinderhaven data
+# (2026-01-31), so a dispute window measured as of that date splits them.
+DEMO_WINDOW_START = date(2025, 8, 5)
+DEMO_WINDOW_DAYS = 180
+# The span the first version drew from. The draw still uses it, so the seeded
+# stream gives every other field (amounts, invoice numbers) the same value as before.
+_LEGACY_SPAN = (date(2026, 9, 30) - date(2024, 3, 1)).days
+
+
 def random_payment_date(rng: random.Random) -> date:
-    """Generate a payment date within the Cinderhaven data window (2024-2026)."""
-    start = date(2024, 3, 1)
-    end = date(2026, 9, 30)
-    delta = (end - start).days
-    return start + timedelta(days=rng.randint(0, delta))
+    """A date in the demo window. Draws exactly as the first version did, then
+    folds the result into the window, so nothing else in the stream moves."""
+    draw = rng.randint(0, _LEGACY_SPAN)
+    return DEMO_WINDOW_START + timedelta(days=draw % DEMO_WINDOW_DAYS)
 
 
 def random_amount(rng: random.Random, low: float = 50.0, high: float = 5000.0) -> Decimal:
     """Generate a random dollar amount, quantized to cents."""
     return quantize_cents(Decimal(str(round(rng.uniform(low, high), 2))))
+
+
+def _with_deduction_dates(stub: RemittanceStub) -> RemittanceStub:
+    """The correct-answer copy of a stub, with each deduction dated 1 to 30 days
+    before the payment that carries it. No layout prints a deduction date, so the
+    date must not equal any date the stub does print (the payment date, or the
+    first of its month, which Distributor A prints as the settlement start)."""
+    printed = {stub.payment_date, stub.payment_date.replace(day=1)}
+    lines = []
+    for line in stub.deductions:
+        day = stub.payment_date - timedelta(days=line.deduction_date.toordinal() % 30 + 1)
+        while day in printed:
+            day -= timedelta(days=1)
+        lines.append(line.model_copy(update={"deduction_date": day}))
+    return stub.model_copy(update={"deductions": lines})
 
 
 class BaseStubGenerator(ABC):
@@ -128,7 +151,7 @@ class BaseStubGenerator(ABC):
         pdf.add_page()
         self.render_pdf(pdf, stub)
         pdf.output(str(output_path))
-        self.truth[Path(output_path).name] = stub
+        self.truth[Path(output_path).name] = _with_deduction_dates(stub)
         return output_path
 
     def generate(self, output_dir: Path) -> list[Path]:

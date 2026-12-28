@@ -42,7 +42,7 @@ def validate_reason_codes(
                 ValidationDetail(
                     field="reason_code",
                     issue=f"Unmapped reason code '{deduction.reason_code}' "
-                    f"on invoice {deduction.invoice_number}",
+                    f"on {'invoice ' + deduction.invoice_number if deduction.invoice_number else 'reference ' + (deduction.reference_number or 'unknown')}",
                     expected="A code from the retailer config",
                     actual=deduction.reason_code,
                 )

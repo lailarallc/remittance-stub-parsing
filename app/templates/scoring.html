@@ -62,7 +62,7 @@
 
 <section class="score-section">
     <h2 class="section-title">One Stub Beside Its Scored Lines</h2>
-    <p class="score-note">This is the first club retailer stub. Its first column is a reference number, not the invoice number.</p>
+    <p class="score-note">This is the first club retailer stub. Its first column is the payer's reference number, not the invoice number. The parser keeps it as a reference and leaves the invoice number empty.</p>
     <div class="score-pair">
         <iframe src="/stubs/pdf/{{ example_stub }}" class="score-frame" title="The sample club retailer stub"></iframe>
         <div class="report-table-wrap">
@@ -72,6 +72,7 @@
                         <th scope="col">Line</th>
                         <th scope="col">Correct invoice number</th>
                         <th scope="col">Parser returned</th>
+                        <th scope="col">Reference kept</th>
                         <th scope="col">Amount</th>
                         <th scope="col">Correct deduction date</th>
                         <th scope="col">Parser returned</th>
@@ -83,6 +84,7 @@
                         <td data-label="Line">{{ line.line }}</td>
                         <td data-label="Correct invoice number">{{ line.invoice_number.expected }}</td>
                         <td data-label="Parser returned" class="{% if line.invoice_number.outcome != CORRECT %}score-miss{% endif %}">{{ line.invoice_number.got or "Empty" }}</td>
+                        <td data-label="Reference kept">{{ line.reference }}</td>
                         <td data-label="Amount">{{ line.amount.got }}{% if line.amount.outcome == CORRECT %} <span class="score-ok">matches</span>{% endif %}</td>
                         <td data-label="Correct deduction date">{{ line.deduction_date.expected }}</td>
                         <td data-label="Parser returned" class="{% if line.deduction_date.outcome != CORRECT %}score-miss{% endif %}">{{ line.deduction_date.got or "Empty" }}</td>

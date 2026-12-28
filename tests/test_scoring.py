@@ -76,7 +76,7 @@ def test_scores_a_line_the_parser_dropped_as_blank_fields():
 
 
 def test_summary_counts_add_up():
-    scores, summary = _scored()
+    scores, summary, _ = _scored()
     assert summary["correct"] + summary["missed"] == summary["total"] == len(scores)
     assert summary["blank"] + summary["wrong"] == summary["missed"]
     assert sum(summary["by_cause"].values()) == summary["missed"]
@@ -88,13 +88,16 @@ def test_summary_counts_add_up():
 def test_demo_figures_are_the_ones_the_page_was_written_around():
     """The page's wording (none misread, every miss traces to the stub) holds only
     while these hold. If the parser or the stubs change, reread the page."""
-    _, summary = _scored()
+    _, summary, references = _scored()
     assert summary["stubs"] == 15
     assert (summary["total"], summary["correct"], summary["missed"]) == (850, 660, 190)
-    assert (summary["blank"], summary["wrong"]) == (155, 35)
+    assert (summary["blank"], summary["wrong"]) == (187, 3)
     assert summary["by_cause"] == {NOT_PRINTED: 187, CUT_SHORT: 3, MISREAD: 0}
     top_wrong = next(f for f in summary["failures"] if f["outcome"] == WRONG)
-    assert (top_wrong["field"], top_wrong["formats"], top_wrong["count"]) == ("Invoice number", ["Club retailer"], 32)
+    assert (top_wrong["field"], top_wrong["formats"], top_wrong["count"]) == ("Reason description", ["National mass retailer"], 3)
+    club = next(f for f in summary["failures"] if f["field"] == "Invoice number")
+    assert (club["outcome"], club["formats"], club["count"]) == (BLANK, ["Club retailer"], 32)
+    assert len(references) == 8 and all(r.startswith("R") for r in references.values())
     top = summary["failures"][0]
     assert (top["field"], top["count"], top["everywhere"]) == ("Deduction date", 155, True)
     assert len(summary["failures"]) == 3
@@ -113,7 +116,7 @@ async def test_scoring_page_shows_the_counted_figures(client):
     text = re.sub(r"\s+", " ", response.text)
     assert "190 of 850 fields did not match the correct answer. The parser misread none of them." in text
     assert "660 fields matched" in text
-    assert "155 came back empty and 35 came back holding a different value" in text
+    assert "187 came back empty and 3 came back holding a different value" in text
     assert "0 of 32" in text
     assert "155</strong> · Deduction date · Every layout" in text
     assert "32</strong> · Invoice number · Club retailer" in text
@@ -132,3 +135,34 @@ async def test_scoring_page_follows_the_public_copy_rules(client):
 @pytest.mark.asyncio
 async def test_every_page_links_to_scoring(client):
     assert 'href="/scoring"' in (await client.get("/")).text
+
+
+def test_parser_keeps_a_reference_number_apart_from_the_invoice_number(tmp_path):
+    """The club retailer layout prints the payer's reference where other layouts
+    print the invoice number. It must never be filed as the invoice number."""
+    from src.extraction.pdf_extractor import extract_stub
+    from src.stub_generator import generate_stubs_with_truth
+
+    truth = generate_stubs_with_truth(tmp_path)
+    club = extract_stub(tmp_path / "club_retailer_stub_01.pdf")
+    assert club.deductions
+    assert all(d.invoice_number == "" for d in club.deductions)
+    assert all(d.reference_number and d.reference_number.startswith("R") for d in club.deductions)
+
+    mass = extract_stub(tmp_path / "mass_retailer_stub_01.pdf")
+    wanted = [d.invoice_number for d in truth["mass_retailer_stub_01.pdf"].deductions]
+    assert [d.invoice_number for d in mass.deductions] == wanted
+    assert all(d.reference_number is None for d in mass.deductions)
+
+
+@pytest.mark.asyncio
+async def test_scoring_page_shows_the_reference_the_parser_kept(client):
+    text = (await client.get("/scoring")).text
+    assert "Reference kept" in text
+    assert re.search(r'data-label="Reference kept">R\d{5}<', text)
+
+
+@pytest.mark.asyncio
+async def test_home_page_names_no_ai(client):
+    text = (await client.get("/")).text
+    assert not re.search(r"\bLLM\b|\bAI\b|language model|machine learning", text)

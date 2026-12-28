@@ -4,27 +4,21 @@
 /* --- Self-hosted fonts --- */
 
 @font-face {
-    font-family: 'Playfair Display';
+    font-family: 'Source Serif 4';
     font-style: normal;
-    font-weight: 400;
+    font-weight: 600;
     font-display: swap;
-    src: url('/static/fonts/PlayfairDisplay-400.woff2') format('woff2');
+    src: url('/static/fonts/source-serif-4-latin-600.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
-    font-family: 'Playfair Display';
+    font-family: 'Source Serif 4';
     font-style: normal;
-    font-weight: 500;
+    font-weight: 600;
     font-display: swap;
-    src: url('/static/fonts/PlayfairDisplay-500.woff2') format('woff2');
-}
-
-@font-face {
-    font-family: 'Playfair Display';
-    font-style: normal;
-    font-weight: 700;
-    font-display: swap;
-    src: url('/static/fonts/PlayfairDisplay-700.woff2') format('woff2');
+    src: url('/static/fonts/source-serif-4-latin-ext-600.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
@@ -62,6 +56,7 @@
     --reference: #666666;
     --disabled: #b3b3b3;
     --ink: #0d0d0d;
+    --heading: #141e52;  /* Chicago-10: headings and the wordmark */
 
     /* Chicago (accent blue) */
     --navy: #1f2e7a;
@@ -71,24 +66,24 @@
     /* Brand red — text and 1px rules only */
     --red: #cc100a;
 
-    /* Hong Kong sequential teal */
-    --teal: #158f75;
-    --teal-dark: #063d32;
-    --teal-light: #6dcdb5;
+    /* Hong Kong evergreen (2027 palette) */
+    --teal: #00775a;
+    --teal-dark: #1f6b57;
+    --teal-light: #91bbaa;
 
     /* Semantic status — no traffic-light signaling */
     --info-bg: #e8eaf4;
     --info-text: #1f2e7a;
 
     /* Dark card */
-    --card-dark-bg: #1a1a1a;
+    --card-dark-bg: #12231d;  /* Hong Kong-5, the dark forest */
     --card-dark-text: #ffffff;
     --card-dark-subtitle: #d8d8d8;
     --card-dark-muted: #9a9a9a;
     --card-dark-border: rgba(255, 255, 255, 0.12);
 
     /* Typography */
-    --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
     --font-sans: 'Source Sans 3', 'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
     /* Layout */
@@ -174,8 +169,8 @@ a:hover {
 .brand-name {
     font-family: var(--font-serif);
     font-size: 26px;
-    font-weight: 700;
-    color: var(--ink);
+    font-weight: 600;
+    color: var(--heading);
     letter-spacing: -0.01em;
 }
 
@@ -207,8 +202,8 @@ a:hover {
 .hero-title {
     font-family: var(--font-serif);
     font-size: 42px;
-    font-weight: 700;
-    color: var(--ink);
+    font-weight: 600;
+    color: var(--heading);
     letter-spacing: -0.02em;
     line-height: 1.2;
     margin-bottom: 20px;
@@ -274,8 +269,8 @@ a:hover {
 .section-title {
     font-family: var(--font-serif);
     font-size: 22px;
-    font-weight: 700;
-    color: var(--ink);
+    font-weight: 600;
+    color: var(--heading);
     margin-bottom: 24px;
 }
 
@@ -302,8 +297,8 @@ a:hover {
 .format-name {
     font-family: var(--font-serif);
     font-size: 18px;
-    font-weight: 700;
-    color: var(--ink);
+    font-weight: 600;
+    color: var(--heading);
     margin-bottom: 8px;
 }
 
@@ -341,15 +336,15 @@ a:hover {
     color: #ffffff;
     font-family: var(--font-serif);
     font-size: 18px;
-    font-weight: 700;
+    font-weight: 600;
     margin-bottom: 12px;
 }
 
 .step-title {
     font-family: var(--font-serif);
     font-size: 18px;
-    font-weight: 700;
-    color: var(--ink);
+    font-weight: 600;
+    color: var(--heading);
     margin-bottom: 8px;
 }
 
@@ -379,8 +374,8 @@ a:hover {
 .stub-card-title {
     font-family: var(--font-serif);
     font-size: 18px;
-    font-weight: 700;
-    color: var(--ink);
+    font-weight: 600;
+    color: var(--heading);
 }
 
 .status-badge {
@@ -696,8 +691,8 @@ a:hover {
 .tour-step-retailer {
     font-family: var(--font-serif);
     font-size: 22px;
-    font-weight: 700;
-    color: var(--ink);
+    font-weight: 600;
+    color: var(--heading);
     margin-bottom: 8px;
 }
 
@@ -761,8 +756,8 @@ a:hover {
 .explore-retailer-name {
     font-family: var(--font-serif);
     font-size: 18px;
-    font-weight: 700;
-    color: var(--ink);
+    font-weight: 600;
+    color: var(--heading);
     margin-bottom: 12px;
 }
 
@@ -980,8 +975,8 @@ a:hover {
 .review-form-title {
     font-family: var(--font-serif);
     font-size: 18px;
-    font-weight: 700;
-    color: var(--ink);
+    font-weight: 600;
+    color: var(--heading);
 }
 
 .review-issues {
@@ -1263,8 +1258,8 @@ a:hover {
 .report-title {
     font-family: var(--font-serif);
     font-size: 36px;
-    font-weight: 700;
-    color: var(--ink);
+    font-weight: 600;
+    color: var(--heading);
     letter-spacing: -0.02em;
     line-height: 1.2;
     margin-bottom: 8px;
@@ -1335,8 +1330,8 @@ a:hover {
 .report-stat-number {
     font-family: var(--font-serif);
     font-size: 36px;
-    font-weight: 700;
-    color: var(--ink);
+    font-weight: 600;
+    color: var(--heading);
     letter-spacing: -0.02em;
     line-height: 1.1;
 }
@@ -1512,8 +1507,8 @@ a:hover {
 .report-chart-title {
     font-family: var(--font-serif);
     font-size: 18px;
-    font-weight: 700;
-    color: var(--ink);
+    font-weight: 600;
+    color: var(--heading);
     margin-bottom: 12px;
 }
 
@@ -1526,8 +1521,8 @@ a:hover {
 .report-subsection-title {
     font-family: var(--font-serif);
     font-size: 18px;
-    font-weight: 700;
-    color: var(--ink);
+    font-weight: 600;
+    color: var(--heading);
     margin-top: 32px;
     margin-bottom: 16px;
 }
@@ -1775,4 +1770,15 @@ a:hover {
     .score-frame {
         height: 420px;
     }
+}
+
+/* A payer's reference number shown where a line has no invoice number. */
+.ref-number {
+    color: var(--text-secondary);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.brand:hover .brand-name {
+    color: var(--teal-dark);
 }

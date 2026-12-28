@@ -13,6 +13,7 @@ from fastapi.templating import Jinja2Templates
 from app.asset_version import CSS_VERSION
 from src.scoring import (BLANK, CORRECT, CUT_SHORT, NOT_PRINTED, WRONG, FIELD_LABELS, score_folder,
                          summarize)
+from src.extraction.pdf_extractor import extract_stub
 from src.stub_generator import generate_stubs_with_truth
 
 router = APIRouter()
@@ -31,7 +32,7 @@ WHAT_HAPPENED = {
     (WRONG, CUT_SHORT): "The stub prints only the first part, and the parser returns what is printed.",
 }
 WHAT_TO_DO = {
-    (BLANK, NOT_PRINTED): "Fill it from another record before anything depends on it. An empty field is easy to see.",
+    (BLANK, NOT_PRINTED): "Fill it from another record before anything depends on it. An empty field is easy to see, and nothing can match on it by mistake.",
     (WRONG, NOT_PRINTED): "Fix this one first. The field looks filled in, so nothing downstream will question it.",
     (WRONG, CUT_SHORT): "Match on the reason code, which is printed in full, and not on the description.",
 }
@@ -44,22 +45,25 @@ def _scored():
     folder = Path(tempfile.mkdtemp(prefix="scoring-"))
     truth = generate_stubs_with_truth(folder)
     scores = score_folder(folder, truth)
-    return scores, summarize(scores)
+    parsed = extract_stub(folder / EXAMPLE_STUB)
+    references = {n + 1: d.reference_number or "" for n, d in enumerate(parsed.deductions)}
+    return scores, summarize(scores), references
 
 
-def _example_lines(scores) -> list[dict]:
-    """The example stub's deduction lines: the correct value and what the parser returned."""
+def _example_lines(scores, references) -> list[dict]:
+    """The example stub's deduction lines: the correct value, what the parser
+    returned, and the reference number the parser kept."""
     lines = {}
     for s in scores:
         if s.stub != EXAMPLE_STUB or s.line is None:
             continue
-        lines.setdefault(s.line, {"line": s.line})[s.field] = s
+        lines.setdefault(s.line, {"line": s.line, "reference": references.get(s.line, "")})[s.field] = s
     return [lines[n] for n in sorted(lines)]
 
 
 @router.get("/scoring", response_class=HTMLResponse)
 async def scoring_page(request: Request):
-    scores, summary = await asyncio.to_thread(_scored)
+    scores, summary, references = await asyncio.to_thread(_scored)
     failures = [
         {**f,
          "happened": WHAT_HAPPENED.get((f["outcome"], f["cause"]), "The value is printed in full and the parser read it wrong."),
@@ -73,7 +77,7 @@ async def scoring_page(request: Request):
             "s": summary,
             "failures": failures,
             "example_stub": EXAMPLE_STUB,
-            "example_lines": _example_lines(scores),
+            "example_lines": _example_lines(scores, references),
             "labels": FIELD_LABELS,
             "CORRECT": CORRECT,
             "misread": summary["by_cause"]["misread"],

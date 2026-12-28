@@ -105,6 +105,7 @@
                                    name="deduction_{{ loop.index0 }}_invoice"
                                    value="{{ d.invoice_number }}"
                                    class="review-input review-input-narrow">
+                            {% if d.reference_number %}<span class="ref-number">Ref {{ d.reference_number }}</span>{% endif %}
                         </td>
                         <td>
                             <input type="text"

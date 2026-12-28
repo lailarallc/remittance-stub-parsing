@@ -54,10 +54,14 @@ process hygiene), picked by Shawn on 2026-12-27.
 - [x] `/scoring` page: field by layout grid, ranked failure report, one stub beside its scored lines
 - [x] Tests: the scoring rules, the counted figures, the page copy rules
 
+**Follow-up, done 2026-12-27 on Shawn's word ("do all 3"):**
+- [x] The parser keeps the club retailer's reference number as `reference_number` and leaves the invoice number empty
+- [x] 2027 look: Source Serif 4 at weight 600, Chicago-10 headings, Hong Kong evergreen, dark forest dark card, brand tab icon, header label "Remittance Parser"
+- [x] The home page no longer mentions an LLM pass
+
 **Out of scope:**
-- Changing the parser. It files the club retailer's reference number as the invoice number; the page reports this and does not fix it. Owner call.
-- The 2027 look (Source Serif 4, dark forest). This tool still has the old one.
-- The home page's "optional LLM pass" sentence, which the no-AI rule for public copy would remove. Owner call.
+- Alternating cream and light blue section bands. The page is still one cream canvas.
+- The home page headline and body. They promise catching deductions "before the dispute window closes", and the scoring page shows no stub prints a deduction date. Owner call.
 
 ---
 

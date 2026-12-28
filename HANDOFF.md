@@ -457,3 +457,25 @@ short on the stub. None is a misread. The page was checked at 1440px and 375px i
 the embedded PDF does not draw there, so nobody has seen it in a real browser.
 
 **Next:** Three owner calls, listed under "Out of scope" in PLAN.md.
+
+---
+
+## 2026-12-27 — Three fixes Shawn asked for, from a Claude chat session
+
+**What changed:**
+1. Parser. `src/config/format_configs/costco.yml` mapped the club layout's first column, a reference
+   number, to `invoice_number`. It now maps to `ref_number`. `DeductionEntry` has a new optional
+   `reference_number`; the extractor fills it and leaves `invoice_number` empty. Stub cards and the
+   review form show "Ref R12345". The review form keeps the parsed reference when a stub is edited.
+2. Look. Source Serif 4 at weight 600 replaces Playfair Display in the site CSS and the PDF report.
+   Headings and the wordmark are Chicago-10. Teal tokens are the 2027 Hong Kong evergreen. The dark
+   card is Hong Kong-5. Brand tab icon added. Header label is the tool name.
+3. Copy. The home page's "optional LLM pass" sentence is gone. No page a visitor sees names AI.
+
+**Why:** Shawn said "do all 3" after the scoring page reported them.
+
+**State:** 242 tests pass, 2 skipped. Scoring figures after the parser fix: 190 of 850 miss, 187 empty,
+3 hold a different value (cut short on the stub), none misread. The Playfair font files are still in
+`app/static/fonts/` and are no longer used.
+
+**Not done:** section bands (cream and light blue). The home page headline, see PLAN.md.

@@ -58,7 +58,12 @@ class ReasonCode(BaseModel):
 
 
 class DeductionEntry(BaseModel):
+    # Empty when the stub prints no invoice number for the line.
     invoice_number: str
+    # The payer's own reference for the line, on layouts that print one in
+    # place of the invoice number. It is not an invoice number and never
+    # stands in for one.
+    reference_number: Optional[str] = None
     reason_code: str
     reason_description: str = ""
     amount: Decimal = Field(description="Positive = deduction from payment")

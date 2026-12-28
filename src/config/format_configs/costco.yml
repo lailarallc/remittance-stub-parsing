@@ -2,7 +2,8 @@ retailer: costco
 header_pattern: "CLUB RETAILER"
 display_name: "Club retailer"
 column_mapping:
-  invoice_number: 0
+  # This layout prints the payer's reference, not the invoice number.
+  ref_number: 0
   reason_code: 1
   description: 2
   inv_amount: 3

@@ -70,7 +70,7 @@
             <tbody role="rowgroup">
                 {% for d in stub.deductions %}
                 <tr role="row">
-                    <td role="cell">{{ d.invoice_number }}</td>
+                    <td role="cell">{% if d.invoice_number %}{{ d.invoice_number }}{% elif d.reference_number %}<span class="ref-number">Ref {{ d.reference_number }}</span>{% endif %}</td>
                     <td role="cell" data-label="Reason Code"><code>{{ d.reason_code }}</code></td>
                     <td role="cell" data-label="Description">{{ d.reason_description }}</td>
                     <td role="cell" data-label="Amount" class="col-amount">${{ "{:,.2f}".format(d.amount) }}</td>

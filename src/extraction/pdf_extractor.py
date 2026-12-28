@@ -184,7 +184,12 @@ def extract_deductions(tables: list, format_config: dict) -> list[DeductionEntry
     """
     col_mapping = format_config["column_mapping"]
     amount_col_index = col_mapping["amount"]
-    invoice_col_index = col_mapping.get("invoice_number", col_mapping.get("ref_number", 0))
+    # A layout prints either an invoice number or the payer's own reference.
+    # A reference is kept as a reference; it is never filed as the invoice number.
+    invoice_col_index = col_mapping.get("invoice_number")
+    ref_col_index = col_mapping.get("ref_number")
+    if invoice_col_index is None and ref_col_index is None:
+        invoice_col_index = 0
     reason_code_col_index = col_mapping["reason_code"]
     description_col_index = col_mapping["description"]
 
@@ -204,7 +209,8 @@ def extract_deductions(tables: list, format_config: dict) -> list[DeductionEntry
             if all(cell is None or str(cell).strip() == "" for cell in row):
                 continue
 
-            invoice_number = (row[invoice_col_index] or "").strip()
+            invoice_number = (row[invoice_col_index] or "").strip() if invoice_col_index is not None else ""
+            reference_number = (row[ref_col_index] or "").strip() or None if ref_col_index is not None else None
             reason_code = (row[reason_code_col_index] or "").strip()
             description = (row[description_col_index] or "").strip()
             amount_text = (row[amount_col_index] or "").strip()
@@ -221,6 +227,7 @@ def extract_deductions(tables: list, format_config: dict) -> list[DeductionEntry
             deductions.append(
                 DeductionEntry(
                     invoice_number=invoice_number,
+                    reference_number=reference_number,
                     reason_code=reason_code,
                     reason_description=description,
                     amount=amount,

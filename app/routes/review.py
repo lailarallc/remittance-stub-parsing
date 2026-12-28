@@ -173,6 +173,11 @@ async def revalidate_stub(stub_filename: str, request: Request):
                 reason_code=reason_code,
                 reason_description=description,
                 amount=amount,
+                # The form has no field for the payer's reference; keep the parsed one.
+                reference_number=(
+                    original_stub.deductions[i].reference_number
+                    if i < len(original_stub.deductions) else None
+                ),
             )
         )
         i += 1
